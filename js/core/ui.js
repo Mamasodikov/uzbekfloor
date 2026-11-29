@@ -62,8 +62,10 @@
     title: "UZBEK FLOOR",
     text: (built, free) =>
       "O‘zbek san’atkorlari va bloggerlarining jonli izometrik maydoni. " +
-      "Har bir blok — bitta ijodkorning sahnasi: qahramonlarni bosing, ular haqida o‘qing va ijtimoiy tarmoqlariga o‘ting. " +
-      `Hozir ${built} ta blok qurilgan, ${free} ta joy bo‘sh — o‘z blokingizni $10 ga joylashtirishingiz mumkin.`,
+      "Har bir blok — bitta sahna: qahramonlarni bosing, ular haqida o‘qing va ijtimoiy tarmoqlariga o‘ting. " +
+      "Bu yer faqat mashhurlar uchun emas — oddiy inson ham o‘z blokini ochib, oilasi, do‘stlari, " +
+      "kichik biznesi yoki sevimli mashg‘ulotini shu maydonga olib chiqishi mumkin. " +
+      `Hozir ${built} ta blok qurilgan, ${free} ta joy bo‘sh — o‘z blokingizni $10 ga oling.`,
     links: [{ type: "telegram", href: "https://t.me/mamasodikoff", label: "Blok olish · t.me/mamasodikoff" }],
   };
 

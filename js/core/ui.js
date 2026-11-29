@@ -47,8 +47,12 @@
   const COPIED = "Nusxalandi!", COPY_FAILED = "Nusxalab bo‘lmadi";
   const COPY_RESET_MS = 1800;
 
+  // Public home of the floor: room links always point here, even when the page is opened
+  // from a Vercel preview URL or the claude.ai artifact. Change it when a custom domain is added.
+  const SITE_URL = "https://uzbekfloor.vercel.app/";
+
   /** Shareable link of one room; opening it centres the floor on that room (see main.js). */
-  const blockUrl = (blockId) => `${location.origin}${location.pathname}#${blockId}`;
+  const blockUrl = (blockId) => `${SITE_URL}#${blockId}`;
 
   /** Old-style copy for frames where the async Clipboard API is not allowed. */
   function legacyCopy(text) {

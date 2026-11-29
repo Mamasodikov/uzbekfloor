@@ -256,6 +256,20 @@
       if (keys[e.key]) { keys[e.key](); e.preventDefault(); }
     });
 
+    // ───────────── Room links: centre a plot and open its info ─────────────
+
+    /** Centres the camera on plot `id` ("B2") and opens its intro hotspot; false if no such plot. */
+    function focusBlock(id) {
+      const tile = tiles.find((t) => t.id === id);
+      if (!tile) return false;
+      cam.x = tile.wx + OX;                 // middle of the floor diamond
+      cam.y = tile.wy + OY + N * K;
+      const { hotspots = [], intro, title, socials } = tile.def;
+      const hs = hotspots.find((h) => h.id === intro) || hotspots[0];
+      if (hs) KF.ui.showPanel(title, hs, socials, tile.id);
+      return true;
+    }
+
     // ───────────── Start ─────────────
 
     window.addEventListener("resize", resize);
@@ -268,6 +282,7 @@
       toggleHints: () => (st.hints = !st.hints),
       togglePause: () => (st.paused = !st.paused),
       isPaused: () => st.paused,
+      focusBlock,
       counts: () => ({
         built: tiles.filter((t) => t.def.id !== "vacant" && !t.def.passive).length,
         free: tiles.filter((t) => t.def.id === "vacant").length,

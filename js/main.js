@@ -11,6 +11,14 @@
     KF.ui.bindAbout(counts);
     KF.ui.setPauseLabel(engine.isPaused());
     KF.ui.bindToolbar(engine);
+
+    // A room link (…/#B2) opens straight on that room
+    const openFromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1)).trim().toUpperCase();
+      if (id) engine.focusBlock(id);
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
   }
 
   KF.ui.setLoading(true);

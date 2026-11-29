@@ -217,6 +217,7 @@
   KF.defineBlock({
     id: "mansurov-vayn-hovli",
     title: "Bobur Mansurov · vayn hovlisi",
+    intro: "bobur",   // hotspot a room link (#B2) opens on
     res: 6,
     socials: [
       { type: "instagram", href: "https://www.instagram.com/boburmansurov_/" },

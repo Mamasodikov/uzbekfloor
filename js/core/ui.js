@@ -13,8 +13,23 @@
     youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/>',
     telegram: '<path d="M21 4 3 11l6 2.2L11 20l3.2-4.1L19 20z"/><path d="m9 13.2 7-5.2"/>',
     link: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   };
   const NETWORK_LABELS = { instagram: "Instagram", youtube: "YouTube", telegram: "Telegram" };
+
+  function iconSvg(type) {
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = ICONS[type] || ICONS.link;
+    return icon;
+  }
+
+  function labelSpan(text) {
+    const span = document.createElement("span");
+    span.textContent = text;
+    return span;
+  }
 
   /** One <a> button. kind: "cta" (gold, primary) or "social" (outline). */
   function linkButton({ type = "link", href, label }, kind) {
@@ -23,14 +38,51 @@
     a.href = href;
     a.target = "_blank";
     a.rel = "noopener";
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    icon.setAttribute("viewBox", "0 0 24 24");
-    icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML = ICONS[type] || ICONS.link;
-    const text = document.createElement("span");
-    text.textContent = label || NETWORK_LABELS[type] || href;
-    a.append(icon, text);
+    a.append(iconSvg(type), labelSpan(label || NETWORK_LABELS[type] || href));
     return a;
+  }
+
+  // ───────────── Room link: …/#B2 and its copy button ─────────────
+  const COPY_LABEL = "Linkni nusxalash", COPIED = "Nusxalandi!", COPY_FAILED = "Nusxalab bo‘lmadi";
+  const COPY_RESET_MS = 1800;
+
+  /** Shareable link of one room; opening it centres the floor on that room (see main.js). */
+  const blockUrl = (blockId) => `${location.origin}${location.pathname}#${blockId}`;
+
+  /** Old-style copy for frames where the async Clipboard API is not allowed. */
+  function legacyCopy(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    area.remove();
+    return ok;
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);   // rejects when the page may not use the clipboard
+      return true;
+    } catch {
+      return legacyCopy(text);
+    }
+  }
+
+  /** Outline button that copies the room link and confirms on its own label for a moment. */
+  function copyButton(blockId) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "social";
+    const text = labelSpan(COPY_LABEL);
+    btn.append(iconSvg("copy"), text);
+    btn.addEventListener("click", async () => {
+      text.textContent = (await copyText(blockUrl(blockId))) ? COPIED : COPY_FAILED;
+      setTimeout(() => (text.textContent = COPY_LABEL), COPY_RESET_MS);
+    });
+    return btn;
   }
 
   // ───────────── Plot ids & Telegram drafts ─────────────
@@ -59,6 +111,7 @@
     row.replaceChildren(
       ...(hs.links || []).map((l) => linkButton(withDraft(l, blockId), "cta")),
       ...socials.map((l) => linkButton(l, "social")),
+      ...(blockId ? [copyButton(blockId)] : []),
     );
     row.hidden = row.childElementCount === 0;
     $("panel").hidden = false;

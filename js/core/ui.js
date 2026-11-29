@@ -172,10 +172,30 @@
     $("pause").textContent = paused ? "Davom" : "Pauza";
   }
 
-  // ───────────── Loading state ─────────────
-  function setLoading(on, error) {
-    $("status").textContent = error || (on ? "Maydon yuklanmoqda…" : "");
+  // ───────────── Loading screen ─────────────
+  const LOADING = "Maydon yuklanmoqda…";
+  const LOADER_FADE_MS = 450;   // matches the .loader opacity transition in style.css
+
+  /** Progress of the asset download, as a bar and a percentage. */
+  function setLoadProgress(done, total) {
+    if ($("loader").classList.contains("failed")) return;   // images still arriving after a failure keep the error up
+    const pct = total ? Math.round((done / total) * 100) : 100;
+    $("loader-fill").style.width = `${pct}%`;
+    $("loader-text").textContent = `${LOADING} ${pct}%`;
   }
 
-  KF.ui = { showPanel, hidePanel, setStatus, bindToolbar, bindAbout, setPauseLabel, setLoading };
+  /** on: loading screen up; off: fade it out; error: keep it up with the message. */
+  function setLoading(on, error) {
+    $("status").textContent = error || (on ? LOADING : "");
+    const loader = $("loader");
+    if (error) {
+      loader.classList.add("failed");
+      $("loader-text").textContent = error;
+      return;
+    }
+    loader.classList.toggle("done", !on);
+    if (!on) setTimeout(() => (loader.hidden = true), LOADER_FADE_MS);
+  }
+
+  KF.ui = { showPanel, hidePanel, setStatus, bindToolbar, bindAbout, setPauseLabel, setLoading, setLoadProgress };
 })();

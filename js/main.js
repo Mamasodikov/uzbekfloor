@@ -22,7 +22,7 @@
   }
 
   KF.ui.setLoading(true);
-  KF.loadAssets(KF.world.map((e) => e.block))
+  KF.loadAssets(KF.world.map((e) => e.block), KF.ui.setLoadProgress)
     .then(() => { KF.ui.setLoading(false); start(); })
     .catch((err) => KF.ui.setLoading(false, "Yuklab bo‘lmadi (" + err.message + "). Sahifani qayta yuklang."));
 })();

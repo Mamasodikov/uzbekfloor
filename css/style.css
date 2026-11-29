@@ -107,6 +107,44 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .panel .room-link.done { color: var(--void); background: var(--gold); border: 1px solid var(--gold); }
 .panel .cta:focus-visible, .panel .social:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
+/* ───────────── Loading screen ───────────── */
+.loader {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: var(--void);
+  transition: opacity 0.45s ease;
+}
+.loader[hidden] { display: none; }
+.loader.done { opacity: 0; pointer-events: none; }
+
+/* three floor tiles stacking up and down, like plots of the floor */
+.loader-tiles { position: relative; width: 64px; height: 64px; }
+.loader-tiles i {
+  position: absolute; left: 50%; top: 50%;
+  width: 36px; height: 36px; margin: -18px 0 0 -18px;
+  border: 1px solid #5b6a92; background: #2a3142;
+  transform: translateY(var(--lift, 0)) scaleY(0.577) rotate(45deg);
+  animation: loader-lift 1.4s ease-in-out infinite;
+}
+.loader-tiles i:nth-child(1) { --lift: 14px; animation-delay: 0s; }
+.loader-tiles i:nth-child(2) { --lift: 0px; animation-delay: 0.15s; background: #465069; }
+.loader-tiles i:nth-child(3) { --lift: -14px; animation-delay: 0.3s; background: var(--gold); border-color: var(--gold); }
+@keyframes loader-lift {
+  0%, 100% { transform: translateY(var(--lift)) scaleY(0.577) rotate(45deg); }
+  50%      { transform: translateY(calc(var(--lift) - 6px)) scaleY(0.577) rotate(45deg); }
+}
+
+.loader-title { margin: 6px 0 0; font: 400 20px/1.2 var(--font-display); color: var(--gold); letter-spacing: 0.06em; }
+.loader-bar { width: 200px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.loader-bar span { display: block; width: 0; height: 100%; background: var(--gold); transition: width 0.25s ease; }
+.loader-text { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; max-width: 80vw; }
+.loader.failed .loader-bar span { background: #e8622a; }
+.loader.failed .loader-text { color: #f4b49a; }
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-tiles i { animation: none; }
+}
+
 @media (max-width: 560px) {
   .help { display: none; }
   .panel { top: auto; bottom: 68px; }

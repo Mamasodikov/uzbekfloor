@@ -56,14 +56,22 @@
     });
   }
 
-  /** Load every asset of every block in use; resolves once all are ready. */
-  KF.loadAssets = function (ids) {
+  /**
+   * Load every asset of every block in use; resolves once all are ready.
+   * onProgress(done, total) is called once up front and after each image.
+   */
+  KF.loadAssets = function (ids, onProgress = () => {}) {
     const jobs = [];
+    let done = 0;
     for (const id of new Set(ids)) {
       const def = KF.blocks[id];
       for (const [name, url] of Object.entries(def.assets || {}))
-        jobs.push(loadImage(url).then((img) => (def.images[name] = img)));
+        jobs.push(loadImage(url).then((img) => {
+          def.images[name] = img;
+          onProgress(++done, jobs.length);   // every job is queued before the first one resolves
+        }));
     }
+    onProgress(0, jobs.length);
     return Promise.all(jobs);
   };
 })();

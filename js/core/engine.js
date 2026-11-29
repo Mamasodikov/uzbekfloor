@@ -16,6 +16,7 @@
   class Tile {
     constructor(entry, index) {
       this.def = KF.blocks[entry.block];
+      this.id = entry.id || null;                     // plot id, e.g. "C2" (see world.js)
       const [i, j] = entry.cell;
       this.order = i + j + (entry.front ? 100 : 0);  // front: paint over neighbours (raised slab)
       this.wx = (i - j) * SPACING - OX;
@@ -230,7 +231,7 @@
       canvas.style.cursor = "grab";
       if (!wasTap) return;
       const hit = pick(e.clientX, e.clientY);
-      if (hit) KF.ui.showPanel(hit.tile.def.title, hit.zone.hs, hit.tile.def.socials);
+      if (hit) KF.ui.showPanel(hit.tile.def.title, hit.zone.hs, hit.tile.def.socials, hit.tile.id);
       else KF.ui.hidePanel();
       st.hover = e.pointerType === "mouse" ? hit : null;
     }

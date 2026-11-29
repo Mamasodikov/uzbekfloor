@@ -33,19 +33,31 @@
     return a;
   }
 
+  // ───────────── Plot ids & Telegram drafts ─────────────
+  /** Replaces every "{id}" in block copy with the plot id (e.g. "C2"). */
+  const fillId = (str, blockId) => (blockId && str ? str.replaceAll("{id}", blockId) : str);
+
+  /** A link with `draft` opens Telegram with that message prefilled: t.me/<user>?text=<draft>. */
+  function withDraft(link, blockId) {
+    if (!link.draft) return link;
+    const text = encodeURIComponent(fillId(link.draft, blockId));
+    return { ...link, href: `${link.href}${link.href.includes("?") ? "&" : "?"}text=${text}` };
+  }
+
   // ───────────── Info panel ─────────────
   /**
    * @param {string} blockTitle  shown as the eyebrow
-   * @param {object} hs          hotspot: { title, text, links? }
+   * @param {object} hs          hotspot: { title, text, links? } — "{id}" in text/links is the plot id
    * @param {Array}  [socials]   block-level artist links, shown on every hotspot of the block
+   * @param {string} [blockId]   plot id ("C2"), appended to the eyebrow
    */
-  function showPanel(blockTitle, hs, socials = []) {
-    $("panel-block").textContent = blockTitle;
-    $("panel-title").textContent = hs.title;
-    $("panel-text").textContent = hs.text;
+  function showPanel(blockTitle, hs, socials = [], blockId = null) {
+    $("panel-block").textContent = blockId ? `${blockTitle} · #${blockId}` : blockTitle;
+    $("panel-title").textContent = fillId(hs.title, blockId);
+    $("panel-text").textContent = fillId(hs.text, blockId);
     const row = $("panel-links");
     row.replaceChildren(
-      ...(hs.links || []).map((l) => linkButton(l, "cta")),
+      ...(hs.links || []).map((l) => linkButton(withDraft(l, blockId), "cta")),
       ...socials.map((l) => linkButton(l, "social")),
     );
     row.hidden = row.childElementCount === 0;
@@ -67,7 +79,10 @@
       "kichik biznesi yoki sevimli mashg‘ulotini shu maydonga olib chiqishi mumkin. " +
       `Hozir ${built} ta blok qurilgan, ${free} ta joy bo‘sh — o‘z blokingizni $10 ga oling. ` +
       "Atrofdagi qolgan bloklar esa Yangi yilga ochiladi.",
-    links: [{ type: "telegram", href: "https://t.me/mamasodikoff", label: "Blok olish · t.me/mamasodikoff" }],
+    links: [{
+      type: "telegram", href: "https://t.me/mamasodikoff", label: "Blok olish · t.me/mamasodikoff",
+      draft: "Assalomu alaykum! UZBEK FLOOR’da blok olmoqchiman.",
+    }],
   };
 
   /** Opens the project info panel when the title is clicked. */

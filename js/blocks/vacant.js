@@ -3,7 +3,7 @@
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   const KF = window.KF;
-  const { flat, box, rng } = KF.iso;
+  const { flat, box, rng, planeZ } = KF.iso;
   const { textWallY } = KF.sprites;
 
   function drawSign(g) {
@@ -11,6 +11,16 @@
     box(g, 78, 54, 0, 80, 56, 8, "#555a66");
     box(g, 45, 54, 8, 83, 56, 24, "#f2c230");
     textWallY(g, "$10", 52, 56, 11.5, 12, "#1b1d26", 30);
+  }
+
+  /** Plot id painted flat on the floor in front of the sign, like a parking-bay number. */
+  function drawPlotId(g, id) {
+    planeZ(g, 0.05, () => {
+      g.font = '700 14px "IBM Plex Sans", Arial, Helvetica, sans-serif';
+      g.textAlign = "center";
+      g.fillStyle = "#5d6886";
+      g.fillText("#" + id, 64, 84);
+    });
   }
 
   function drawCone(g, x, y, lit) {
@@ -30,17 +40,24 @@
     id: "vacant",
     title: "Bo‘sh joy",
     hotspots: [
-      { id: "vacant", title: "Bu joy bo‘sh — $10", text: "Shu joyda o‘z xonangizni qurdiring: narxi $10. Buyurtma uchun Telegramda yozing:", links: [{ type: "telegram", href: "https://t.me/mamasodikoff", label: "t.me/mamasodikoff" }], floor: true },
+      {
+        id: "vacant", title: "Bu joy bo‘sh — $10", floor: true,
+        text: "Shu joyda o‘z xonangizni qurdiring: narxi $10. Telegramda yozing — xabarga blok raqami #{id} o‘zi qo‘shiladi:",
+        links: [{
+          type: "telegram", href: "https://t.me/mamasodikoff", label: "t.me/mamasodikoff",
+          draft: "Assalomu alaykum! UZBEK FLOOR’dagi #{id} blokni $10 ga olmoqchiman.",
+        }],
+      },
     ],
 
-    init(seed) {
+    init(seed, images, entry) {
       const r = rng(seed);
       const crates = [];
       for (let i = 0; i < 3; i++) crates.push({ x: 100 + r() * 16, y: 14 + r() * 26, s: 5 + r() * 4 });
-      return { crates, cones: [[30 + r() * 20, 72 + r() * 14], [84 + r() * 20, 60 + r() * 30], [22, 22 + r() * 20]] };
+      return { id: entry && entry.id, crates, cones: [[30 + r() * 20, 72 + r() * 14], [84 + r() * 20, 60 + r() * 30], [22, 22 + r() * 20]] };
     },
 
-    drawStatic(g) {
+    drawStatic(g, s) {
       flat(g, 0, 0, 128, 0, 128, "#2a3142");
       for (let k = 0; k <= 128; k += 16) {
         flat(g, 0, k - 0.4, k + 0.4, 0, 128, "#39425a");
@@ -49,6 +66,7 @@
       box(g, -3, -3, 0, 128, 0, 10, "#465069");
       box(g, -3, 0, 0, 0, 128, 10, "#465069");
       drawSign(g);
+      if (s.id) drawPlotId(g, s.id);
     },
 
     drawDynamic(g, t, tick, s) {

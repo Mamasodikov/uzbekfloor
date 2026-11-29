@@ -8,6 +8,9 @@
                                      (back-right wall on [i, -1], back-left wall on [-1, j])
    · every other cell              → open block: no walls, props lower than ~35 units
    · rings outside the 4 × 4       → "locked" plots: passive, not clickable, opening later
+
+   Plot ids: every floor cell gets "<column letter><row number>", A1 … D4
+   (letter from i, number from j). Shown in the info panel and prefilled into Telegram.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   /** Passive "coming soon" plots: the square ring `r` cells outside the -1..2 floor. */
@@ -17,6 +20,12 @@
       for (let j = lo; j <= hi; j++)
         if (i === lo || i === hi || j === lo || j === hi) out.push({ cell: [i, j], block: "locked", dim });
     return out;
+  }
+
+  /** Plot id of a floor cell ("C2"), or null outside the 4 × 4 floor. */
+  function blockId([i, j]) {
+    const onFloor = (v) => v >= -1 && v <= 2;
+    return onFloor(i) && onFloor(j) ? "ABCD"[i + 1] + (j + 2) : null;
   }
 
   window.KF.world = [
@@ -39,6 +48,8 @@
     ...lockedRing(1, 1),      // locked plots right around the floor
     ...lockedRing(2, 0.45),   // a fainter outer ring fading into the dark
   ];
+  for (const entry of window.KF.world) entry.id = blockId(entry.cell);
+
   // Where the camera starts (world screen units): the walled back rooms plus the middle courtyard
   window.KF.view = { x: -10, y: -20 };
 })();

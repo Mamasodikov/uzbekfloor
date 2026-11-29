@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UZBEK FLOOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="scene" tabindex="0" aria-label="Jonli izometrik maydon. Siljitish uchun suring, kattalashtirish uchun g‘ildirakni aylantiring, ma’lumot uchun narsalarni bosing."></canvas>
+
+<div class="chip brand">
+  <h1><button type="button" id="about" class="brand-btn" aria-controls="panel" title="Loyiha haqida">UZBEK FLOOR <span class="info-dot" aria-hidden="true">i</span></button></h1>
+  <p id="status">Maydon yuklanmoqda…</p>
+</div>
+
+<aside class="chip panel" id="panel" hidden aria-live="polite">
+  <header>
+    <div>
+      <p class="eyebrow" id="panel-block"></p>
+      <h2 id="panel-title"></h2>
+    </div>
+    <button type="button" id="panel-close" aria-label="Yopish">X</button>
+  </header>
+  <p class="body" id="panel-text"></p>
+  <nav class="links" id="panel-links" aria-label="Havolalar" hidden></nav>
+</aside>
+
+<p class="chip help">Siljitish — suring · kattalashtirish — g‘ildirak yoki ikki barmoq · xonadagi narsalarni bosing</p>
+
+<div class="chip toolbar" role="toolbar" aria-label="Ko‘rinishni boshqarish">
+  <button type="button" id="zoom-out" aria-label="Uzoqlashtirish">-</button>
+  <button type="button" id="zoom-in" aria-label="Yaqinlashtirish">+</button>
+  <button type="button" id="hints" aria-pressed="false">Ishoralar</button>
+  <button type="button" id="pause">Pauza</button>
+</div>
+
+<script src="js/core/iso.js"></script>
+<script src="js/core/sprites.js"></script>
+<script src="js/core/block.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/engine.js"></script>
+<script src="js/blocks/nazarbekov-stage.js"></script>
+<script src="js/blocks/sobirov-school-hall.js"></script>
+<script src="js/blocks/nursaidova-kok-jiguli.js"></script>
+<script src="js/blocks/mansurov-vayn-hovli.js"></script>
+<script src="js/blocks/vacant.js"></script>
+<script src="js/blocks/locked.js"></script>
+<script src="js/world.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

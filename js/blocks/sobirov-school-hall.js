@@ -1,0 +1,243 @@
+/* ═══════════════════════════════════════════════════════════════
+   BLOCK · Xamdam Sobirov school-hall concert
+   Room art: GPT Image 2.6 (one outer wall — this block sits on the floor's back edge).
+   Character frames: Nano Banana 2.1; singer from reference photos with GPT Image 2.6.
+   The code places the frames, animates them and adds lights,
+   lettering on top of the room picture.
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+  const KF = window.KF;
+  const { P, K, rng } = KF.iso;
+  const { OX, OY } = KF.Block;
+  const { textWallX, textWallY } = KF.sprites;
+
+  // ───────────── Art geometry (pixels of room.webp) ─────────────
+  // ART: frame the positions below are written in (6 px per unit; cx, cy = back floor corner).
+  // ROOM: the room picture, fitted to the engine (floor 1536 px wide, edges at 30°). Its wall top
+  // continues the Ozodbek hall's wall line, so the picture sits taller than ART by (ROOM.cy - ART.cy).
+  const ART = { s: 6, cx: 768, cy: 623.9 };
+  const ROOM = { w: 1537, h: 1526, cx: 768, cy: 637 };
+  const LIFT = 10;  // floor sits on top of the grid rims (rim height 10), flush with the cell lines
+  const SPRITE_SCALE = 1.15;                                     // people ≈ 34 units tall
+  const SINGER_SCALE = 0.57;                                     // singer atlas is higher-res
+
+  /** Room-art pixel → block-local units (origin at the back floor corner). */
+  const px = (x, y) => [(x - ART.cx) / ART.s, (y - ART.cy) / ART.s];
+  /** Room-art pixel rectangle → tile rectangle for hotspots. */
+  const R = (x0, y0, x1, y1) => {
+    const a = px(x0, y0), b = px(x1, y1);
+    return [a[0] + OX, a[1] + OY - LIFT, b[0] + OX, b[1] + OY - LIFT];
+  };
+
+  // ───────────── Singer atlas (separate hi-res sheet, half-scale coords) ─────────────
+  const SINGER_FRAMES = [[0, 0, 112, 380, 40.5], [120, 0, 146, 380, 36.0], [274, 0, 154, 380, 36.5], [436, 0, 166, 380, 36.5], [610, 0, 174, 380, 36.0], [792, 0, 158, 380, 31.0], [958, 0, 177, 380, 44.0], [1143, 0, 112, 380, 40.5]];  // [x, y, w, h, footX] in singer.webp
+  const FRAMES = {
+    dancer: [[662, 0, 77, 180, 41.5], [559, 200, 107, 156, 65.1], [773, 200, 129, 153, 60.8], [668, 200, 103, 155, 53.2]],
+    fanHood: [[939, 0, 57, 174, 38.9], [342, 0, 70, 184, 37.2]],
+    fanPhone: [[434, 200, 63, 163, 34.4], [811, 0, 62, 178, 36.4]],
+    fanWave: [[414, 0, 76, 184, 41.8], [265, 0, 75, 185, 42.9]],
+    fanGirl: [[499, 200, 58, 162, 28.9], [875, 0, 62, 178, 33.6]],
+    elder: [[741, 0, 68, 180, 41.5], [200, 0, 63, 192, 33.3]],
+    rose: [[184, 200, 65, 168, 30.8], [367, 200, 65, 164, 30.7]],
+    dad: [[0, 0, 61, 198, 26.4], [133, 0, 65, 195, 40.6]],
+    janitor: [[64, 200, 118, 169, 38.2], [251, 200, 114, 165, 67.2]],
+  };
+  const FAN_TYPES = ["fanHood", "fanPhone", "fanWave", "fanGirl", "elder", "rose", "dad"];
+
+  // ───────────── Stage lights on the truss (room-art pixels) ─────────────
+  const LAMPS = [
+    [807, 162, "#5aa8ff"], [880, 207, "#ff4f6a"], [957, 252, "#4dff88"],
+    [1010, 282, "#5aa8ff"], [1070, 316, "#ff4f6a"],
+  ];
+  const STAGE_CENTER = [753, 796];
+
+  // ═════════════ DRAWING HELPERS ═════════════
+  function singerFrame(t, fps) {
+    return SINGER_FRAMES[Math.floor(t * fps) % SINGER_FRAMES.length];
+  }
+
+  /** Draw one atlas frame with its feet at local point (x, y). */
+  function sprite(g, atlas, f, x, y, flip, scale) {
+    const k = (scale || SPRITE_SCALE) / ART.s;
+    const w = f[2] * k, h = f[3] * k, ax = f[4] * k;
+    g.save();
+    g.globalAlpha = 0.26;
+    g.fillStyle = "#000000";
+    g.beginPath();
+    g.ellipse(x, y, w * 0.42, w * 0.42 * K, 0, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 1;
+    g.translate(x, y);
+    if (flip) g.scale(-1, 1);
+    g.drawImage(atlas, f[0], f[1], f[2], f[3], -ax, -h, w, h);
+    g.restore();
+  }
+
+  function frameAt(name, t, fps, phase) {
+    const list = FRAMES[name];
+    return list[Math.floor(t * fps + (phase || 0)) % list.length];
+  }
+
+  // ═════════════ DYNAMIC LAYERS ═════════════
+
+  function spotTargets(t) {
+    return LAMPS.map((l, i) => {
+      const a = t * (0.7 + i * 0.09) + i * 1.9;
+      return px(STAGE_CENTER[0] + Math.cos(a) * 117, STAGE_CENTER[1] + Math.sin(a * 1.3) * 44);
+    });
+  }
+
+  function drawStageGlow(g, t) {
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    g.globalAlpha = 0.2;
+    spotTargets(t).forEach((p, i) => {
+      g.fillStyle = LAMPS[i][2];
+      g.beginPath();
+      g.ellipse(p[0], p[1], 11, 11 * K, 0, 0, Math.PI * 2);
+      g.fill();
+    });
+    g.restore();
+  }
+
+  function drawBeams(g, t) {
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    g.globalAlpha = 0.11;
+    spotTargets(t).forEach((p, i) => {
+      const src = px(LAMPS[i][0], LAMPS[i][1]);
+      g.fillStyle = LAMPS[i][2];
+      g.beginPath();
+      g.moveTo(src[0], src[1]);
+      g.lineTo(p[0] - 10, p[1]);
+      g.lineTo(p[0] + 10, p[1]);
+      g.closePath();
+      g.fill();
+    });
+    g.restore();
+  }
+
+  /** Wooden base under the floor's front edges, down to the ground (visible where no neighbour rim covers it). */
+  function drawPlinth(g) {
+    const T = LIFT, NK = 128 * K, L = [-128, NK], B = [0, 2 * NK], Rt = [128, NK];
+    const face = (a, b, fill) => {
+      g.beginPath();
+      g.moveTo(a[0], a[1] - 2); g.lineTo(b[0], b[1] - 2);
+      g.lineTo(b[0], b[1] + T); g.lineTo(a[0], a[1] + T);
+      g.closePath();
+      g.fillStyle = fill; g.fill();
+      g.lineWidth = 0.5; g.strokeStyle = "#15101d"; g.stroke();
+    };
+    face(L, B, "#5b3320");
+    face(B, Rt, "#74432a");
+  }
+
+  function drawBanners(g, tick) {
+    const pulse = tick % 24 < 12 ? "#ffd24f" : "#ffe08a";
+    g.textAlign = "center";  // centred on the black board of the outer wall (x 6..60 along the wall)
+    textWallY(g, "XAMDAM", 33, 0, 68.5, 6.5, pulse, 40, "#ff8a1f");
+    textWallY(g, "SOBIROV", 33, 0, 60.5, 6.5, pulse, 40, "#ff8a1f");
+    g.textAlign = "start";
+  }
+
+  // ═════════════ CHARACTERS ═════════════
+
+  function janitorPos(t) {
+    const u = (Math.sin(t * 0.35) + 1) / 2;
+    const prev = (Math.sin((t - 0.05) * 0.35) + 1) / 2;
+    const p = px(997 + u * 195, 962 + u * 112);
+    return { x: p[0], y: p[1], flip: u < prev };
+  }
+
+  function buildCrowd() {
+    const r = rng(1989);
+    const out = [];
+    for (let s = 160; s <= 232; s += 12)
+      for (let d = -100; d <= 100; d += 12) {
+        const x = (s + d) / 2 + (r() - 0.5) * 5, y = (s - d) / 2 + (r() - 0.5) * 5;
+        if (x < 14 || y < 14 || x > 120 || y > 120 || r() < 0.45) continue;
+        out.push({ x, y, type: FAN_TYPES[Math.floor(r() * FAN_TYPES.length)], fps: 1.5 + r() * 2, phase: r() * 4 });
+      }
+    return out;
+  }
+
+  // ═════════════ BLOCK DEFINITION ═════════════
+
+  KF.defineBlock({
+    id: "sobirov-school-hall",
+    title: "Xamdam Sobirov · maktab zalidagi konsert",
+    socials: [
+      { type: "instagram", href: "https://www.instagram.com/xamdam__sobirov/" },
+      { type: "youtube", href: "https://www.youtube.com/channel/UCSzq9nfCAs5WS3S9UED4EBA" },
+    ],
+    res: 6,
+    assets: {
+      room: "assets/hamdam/room.webp",
+      atlas: "assets/hamdam/sprites.webp",
+      singer: "assets/hamdam/singer.webp"
+    },
+
+    hotspots: [
+      { id: "banner", title: "Xamdam Sobirov", text: "O‘zbek estrada xonandasi, 1989-yil 6-yanvarda Navoiy viloyatida tug‘ilgan. Ijodini institutdagi kursdoshlari bilan tuzgan «Mango» guruhida boshlagan, keyin yakkaxon bo‘lgan. Musiqadan oldin kollejni tugatmay Rossiyaga ketgan va qurilishlarda kam maoshga ishlagan.", rects: [R(795, 186, 1135, 478)] },
+      { id: "singer", title: "Xamdam Sobirov", text: "San’atkorning o‘zi sahnada — maktab zalida jonli ijro.", rects: [R(665, 669, 782, 893)] },
+      { id: "dancers", title: "Qizil ko‘ylak", text: "Qizil libosdagi raqqosalar uning «Qizil ko‘ylak» qo‘shig‘iga ishora.", rects: [R(548, 630, 655, 825), R(831, 669, 938, 864)] },
+      { id: "roses", title: "Qora atirgul", text: "Qora atirgullar — Ziyoda bilan kuylagan «Qora atirgul» dueti uchun.", rects: [R(352, 659, 450, 893)] },
+      { id: "mango", title: "Mango", text: "Mango yashigi — yakkaxon faoliyatidan oldin kursdoshlari bilan tuzgan «Mango» guruhi sharafiga.", rects: [R(69, 854, 303, 1069)] },
+      { id: "board", title: "Maktabimda", text: "Maktab zali «Maktabimda» (2021) qo‘shig‘iga ishora. Afisha.uz uni qo‘shiq va kliplaridagi yangi yo‘nalishning boshlanishi deb ataydi.", rects: [R(987, 424, 1315, 825)] },
+      { id: "desks", title: "Taxlangan partalar", text: "Bugun dars yo‘q. Muxlislarga joy bo‘lsin deb partalar devorga surib qo‘yilgan.", rects: [R(1197, 766, 1486, 1069)] },
+      { id: "janitor", title: "Farrosh", text: "Konfettini kimdir supurishi kerak, hatto konsert paytida ham.", rects: [R(938, 825, 1251, 1089)] },
+      { id: "crowd", title: "Muxlislar", text: "Telefoniga yozib olayotgan, qo‘l silkitayotgan va qora atirgul tutgan muxlislar.", rects: [R(196, 923, 1339, 1421)] },
+    ],
+
+    init(seed) {
+      const r = rng(seed + 6);
+      return { crowd: buildCrowd() };
+    },
+
+    drawStatic(g) {
+      g.save();
+      g.translate(0, -LIFT);
+      drawPlinth(g);
+      const room = this.images.room;
+      g.drawImage(room, -ROOM.cx / ART.s, -ROOM.cy / ART.s, ROOM.w / ART.s, ROOM.h / ART.s);
+      g.restore();
+    },
+
+    drawDynamic(g, t, tick, s) {
+      g.save();
+      g.translate(0, -LIFT);
+      const atlas = this.images.atlas;
+      const singerAtlas = this.images.singer;
+      drawBanners(g, tick);
+      drawStageGlow(g, t);
+
+      // Singer (from hi-res singer atlas — 8 frame loop)
+      const singerAt = px(714, 879);
+      const singerX = singerAt[0];
+      sprite(g, singerAtlas, singerFrame(t, 3), singerAt[0], singerAt[1], false, SINGER_SCALE);
+
+      // Dancers on the stage
+      const sway = Math.sin(t * 2) * 1.2;
+      const d1 = px(598, 813), d2 = px(882, 852);
+      sprite(g, atlas, frameAt("dancer", t, 5), d1[0] + sway, d1[1], false, 1.05);
+      sprite(g, atlas, frameAt("dancer", t, 5, 2), d2[0] - sway, d2[1], true, 1.05);
+
+      // Janitor and crowd, painted back to front
+      const items = [];
+      const j = janitorPos(t);
+      items.push([j.y, () => sprite(g, atlas, frameAt("janitor", t, 3), j.x, j.y, j.flip)]);
+      for (const f of s.crowd) {
+        const p = P(f.x, f.y, 0);
+        const fr = frameAt(f.type, t, f.fps, f.phase);
+        const hop = f.type === "fanHood" && fr === FRAMES.fanHood[1] ? 3 : 0;
+        // Sprites face screen-right by default: fans right of the singer mirror to face him.
+        items.push([p[1], () => sprite(g, atlas, fr, p[0], p[1] - hop, p[0] > singerX)]);
+      }
+      items.sort((a, b) => a[0] - b[0]);
+      for (const it of items) it[1]();
+
+      drawBeams(g, t);
+      g.restore();
+    },
+  });
+})();

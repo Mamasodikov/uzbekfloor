@@ -88,7 +88,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px;
   font: 400 13px/1 var(--font-display); border-radius: 4px; text-decoration: none;
 }
-.panel .cta svg, .panel .social svg {
+.panel .cta svg, .panel .social svg, .panel .room-link svg {
   width: 14px; height: 14px; flex: none;
   fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
@@ -96,7 +96,15 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .panel .cta:hover { filter: brightness(1.1); }
 .panel .social { color: var(--ink); border: 1px solid var(--line); }
 .panel .social:hover { color: var(--gold); border-color: var(--gold); }
-.panel button.social { height: auto; min-width: 0; }   /* copy button: same size as the link buttons */
+/* Room link: copies …/#B2 — dashed gold so it reads as "this room", not another social network */
+.panel .room-link {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px;
+  height: auto; min-width: 0;
+  font: 400 13px/1 var(--font-display); border-radius: 4px;
+  color: var(--gold); background: rgba(255, 210, 79, 0.08); border: 1px dashed rgba(255, 210, 79, 0.6);
+}
+.panel .room-link:hover { color: var(--gold); border: 1px solid var(--gold); }
+.panel .room-link.done { color: var(--void); background: var(--gold); border: 1px solid var(--gold); }
 .panel .cta:focus-visible, .panel .social:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
 @media (max-width: 560px) {

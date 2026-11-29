@@ -13,7 +13,7 @@
     youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/>',
     telegram: '<path d="M21 4 3 11l6 2.2L11 20l3.2-4.1L19 20z"/><path d="m9 13.2 7-5.2"/>',
     link: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
-    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+    chain: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
   };
   const NETWORK_LABELS = { instagram: "Instagram", youtube: "YouTube", telegram: "Telegram" };
 
@@ -43,7 +43,8 @@
   }
 
   // ───────────── Room link: …/#B2 and its copy button ─────────────
-  const COPY_LABEL = "Linkni nusxalash", COPIED = "Nusxalandi!", COPY_FAILED = "Nusxalab bo‘lmadi";
+  const COPY_LABEL = "Xona linki", COPY_HINT = "Xona linkini nusxalash";
+  const COPIED = "Nusxalandi!", COPY_FAILED = "Nusxalab bo‘lmadi";
   const COPY_RESET_MS = 1800;
 
   /** Shareable link of one room; opening it centres the floor on that room (see main.js). */
@@ -71,16 +72,22 @@
     }
   }
 
-  /** Outline button that copies the room link and confirms on its own label for a moment. */
+  /** Dashed gold button that copies the room link and confirms on its own label for a moment. */
   function copyButton(blockId) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "social";
+    btn.className = "room-link";
+    btn.title = COPY_HINT;
     const text = labelSpan(COPY_LABEL);
-    btn.append(iconSvg("copy"), text);
+    btn.append(iconSvg("chain"), text);
     btn.addEventListener("click", async () => {
-      text.textContent = (await copyText(blockUrl(blockId))) ? COPIED : COPY_FAILED;
-      setTimeout(() => (text.textContent = COPY_LABEL), COPY_RESET_MS);
+      const ok = await copyText(blockUrl(blockId));
+      text.textContent = ok ? COPIED : COPY_FAILED;
+      btn.classList.toggle("done", ok);
+      setTimeout(() => {
+        text.textContent = COPY_LABEL;
+        btn.classList.remove("done");
+      }, COPY_RESET_MS);
     });
     return btn;
   }

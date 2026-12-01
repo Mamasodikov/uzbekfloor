@@ -1,32 +1,23 @@
 /* ═══════════════════════════════════════════════════════════════
    AUDIO — a tap on a room plays that room's song, a tap anywhere else
    plays a quiet generated tune; one switch mutes everything.
-   Sound is on by default: the tune starts with the page, and where the
-   browser holds sound back until a gesture, the first click, key or
-   touch anywhere releases it.
+   Sound is on with every page load (mute lasts until the next refresh):
+   the tune starts with the page, and where the browser holds sound back
+   until a gesture, the first click, key or touch anywhere releases it.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   const KF = window.KF;
 
   const FADE_S = 0.8;                       // crossfade between two tracks
   const SONG_GAIN = 0.9, AMBIENT_GAIN = 0.55;
-  const STORE_KEY = "uzbekfloor.muted";
   const AMBIENT = "ambient";
 
   let ctx = null, master = null;
-  let muted = readMuted();
+  let muted = false;
   let currentKey = null;                    // song url or AMBIENT
   const songs = new Map();                  // url → { el, gain }
   let ambient = null;                       // { gain, timer }
   const listeners = new Set();
-
-  // ───────────── Mute preference (per viewer, may be unavailable) ─────────────
-  function readMuted() {
-    try { return localStorage.getItem(STORE_KEY) === "1"; } catch { return false; }
-  }
-  function saveMuted() {
-    try { localStorage.setItem(STORE_KEY, muted ? "1" : "0"); } catch { /* storage blocked: keep it for this visit */ }
-  }
 
   // ───────────── Audio graph ─────────────
   function ensureContext() {
@@ -34,7 +25,6 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     ctx = new AC();
-    ctx.onstatechange = notify;             // the switch shows whether sound is really audible
     master = ctx.createGain();
     master.gain.value = 1;
     master.connect(ctx.destination);
@@ -131,7 +121,6 @@
 
   /** Start the ambient tune with the page; if the browser holds it back, the first gesture anywhere releases it. */
   function autoStart() {
-    if (muted) return;
     playFor(null);
     if (!ctx || ctx.state === "running") return;
     const release = (e) => {
@@ -141,8 +130,6 @@
     };
     for (const g of GESTURES) window.addEventListener(g, release, true);
   }
-
-  const isOn = () => !muted && ctx !== null && ctx.state === "running";
 
   // ───────────── Switching tracks ─────────────
   function stopCurrent() {
@@ -181,14 +168,9 @@
     notify();
   }
 
-  /**
-   * Sound switch. While the browser still holds sound back, a press switches it on; after that it
-   * mutes everything, and turning it back on resumes the last track.
-   */
+  /** Sound switch: mutes everything; turning it back on resumes the last track. */
   function toggleMute() {
-    if (!muted && !isOn()) { playFor(null); return muted; }
     muted = !muted;
-    saveMuted();
     if (ensureContext()) {
       if (muted) {
         master.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
@@ -205,8 +187,8 @@
     return muted;
   }
 
-  function notify() { for (const fn of listeners) fn({ muted, on: isOn() }); }
-  function onChange(fn) { listeners.add(fn); fn({ muted, on: isOn() }); }
+  function notify() { for (const fn of listeners) fn({ muted, on: !muted }); }
+  function onChange(fn) { listeners.add(fn); fn({ muted, on: !muted }); }
 
   KF.audio = { autoStart, playFor, toggleMute, onChange, isMuted: () => muted };
 })();

@@ -188,7 +188,7 @@
     $("panel-close").addEventListener("click", hidePanel);
   }
 
-  /** Sound switch in the toolbar: speaker with waves while sound is audible, crossed out otherwise. */
+  /** Sound switch in the toolbar: speaker with waves while sound is on, crossed out when muted. */
   function bindSound(audio) {
     const btn = $("sound");
     btn.addEventListener("click", () => audio.toggleMute());

@@ -3,7 +3,8 @@
    plays a quiet generated tune; one switch mutes everything.
    Sound is on with every page load (mute lasts until the next refresh):
    the tune starts with the page, and where the browser holds sound back
-   until a gesture, the first click, key or touch anywhere releases it.
+   until a gesture, the first click, key or touch anywhere releases it
+   (the loading screen then asks for that press with an "enter" button).
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   const KF = window.KF;
@@ -118,17 +119,22 @@
 
   // ───────────── Sound on by default ─────────────
   const GESTURES = ["pointerdown", "keydown", "touchend"];
+  const ALLOW_WAIT_MS = 300;                // how long a browser that allows sound may take to start it
 
-  /** Start the ambient tune with the page; if the browser holds it back, the first gesture anywhere releases it. */
+  /**
+   * Start the ambient tune with the page; if the browser holds it back, the first gesture anywhere
+   * releases it. Resolves to whether sound is already audible (false: it waits for a gesture).
+   */
   function autoStart() {
     playFor(null);
-    if (!ctx || ctx.state === "running") return;
+    if (!ctx || ctx.state === "running") return Promise.resolve(true);   // no Web Audio: nothing to wait for
     const release = (e) => {
       if (e.target instanceof Element && e.target.closest("[data-audio-switch]")) return;   // the switch handles its own press
       for (const g of GESTURES) window.removeEventListener(g, release, true);
       if (!muted) ctx.resume();
     };
     for (const g of GESTURES) window.addEventListener(g, release, true);
+    return new Promise((done) => setTimeout(() => done(ctx.state === "running"), ALLOW_WAIT_MS));
   }
 
   // ───────────── Switching tracks ─────────────

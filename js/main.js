@@ -12,7 +12,6 @@
     KF.ui.setPauseLabel(engine.isPaused());
     KF.ui.bindToolbar(engine);
     KF.ui.bindSound(KF.audio);
-    KF.audio.autoStart();
 
     // A room link (…/#B2) opens straight on that room
     const openFromHash = () => {
@@ -25,6 +24,8 @@
 
   KF.ui.setLoading(true);
   KF.loadAssets(KF.world.map((e) => e.block), KF.ui.setLoadProgress)
-    .then(() => { KF.ui.setLoading(false); start(); })
+    .then(() => { start(); return KF.audio.autoStart(); })
+    // sound already playing: straight in; held by the browser: one "enter" press starts it
+    .then((audible) => (audible ? KF.ui.setLoading(false) : KF.ui.showEnter()))
     .catch((err) => KF.ui.setLoading(false, "Yuklab bo‘lmadi (" + err.message + "). Sahifani qayta yuklang."));
 })();

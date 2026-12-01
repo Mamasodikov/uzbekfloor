@@ -46,7 +46,7 @@ body {
   border-radius: 6px;
 }
 .brand {
-  top: 16px; left: 16px; padding: 8px 12px 9px; pointer-events: none;
+  top: 16px; left: 16px; padding: 8px 12px; pointer-events: none;
   background: var(--brand-paper); border-color: var(--brand-edge);
 }
 .brand h1 { margin: 0; font: 400 18px/1.2 var(--font-display); color: var(--brand-ink); }
@@ -64,7 +64,6 @@ body {
 }
 .brand .brand-btn:hover .info-dot { background: var(--brand-orange); border-color: var(--brand-orange); color: var(--brand-paper); }
 .brand .brand-btn:focus-visible { outline-color: var(--brand-orange); }
-.brand p { margin: 4px 0 0; font-size: 13px; color: var(--brand-muted); }
 
 .help {
   left: 16px; bottom: 16px; padding: 6px 12px;

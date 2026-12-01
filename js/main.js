@@ -7,7 +7,6 @@
   function start() {
     const engine = KF.createEngine(document.getElementById("scene"));
     const counts = engine.counts();
-    KF.ui.setStatus(counts.built, counts.free);
     KF.ui.bindAbout(counts);
     KF.ui.setPauseLabel(engine.isPaused());
     KF.ui.bindToolbar(engine);

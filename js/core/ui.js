@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   UI — info panel, status chip, toolbar buttons
+   UI — info panel, about panel, loading screen, toolbar buttons
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   const KF = window.KF;
@@ -141,7 +141,7 @@
       "Har bir blok — bitta sahna: qahramonlarni bosing, ular haqida o‘qing va ijtimoiy tarmoqlariga o‘ting. " +
       "Bu yer faqat mashhurlar uchun emas — oddiy inson ham o‘z blokini ochib, oilasi, do‘stlari, " +
       "kichik biznesi yoki sevimli mashg‘ulotini shu maydonga olib chiqishi mumkin. " +
-      `Hozir ${built} ta blok qurilgan, ${free} ta joy bo‘sh — o‘z blokingizni $10 ga oling. ` +
+      `Hozir ${built} ta xona qurilgan, ${free} ta joy bo‘sh — o‘z blokingizni $10 ga oling. ` +
       "Atrofdagi qolgan bloklar esa Yangi yilga ochiladi.",
     links: [{
       type: "telegram", href: "https://t.me/mamasodikoff", label: "Blok olish · t.me/mamasodikoff",
@@ -153,11 +153,6 @@
   function bindAbout({ built, free }) {
     $("about").addEventListener("click", () =>
       showPanel(ABOUT.eyebrow, { title: ABOUT.title, text: ABOUT.text(built, free), links: ABOUT.links }));
-  }
-
-  // ───────────── Status chip ─────────────
-  function setStatus(built, free) {
-    $("status").textContent = `${built} ta xona qurilgan · ${free} ta joy bo‘sh`;
   }
 
   // ───────────── Toolbar ─────────────
@@ -190,7 +185,6 @@
 
   /** on: loading screen up; off: fade it out; error: keep it up with the message. */
   function setLoading(on, error) {
-    $("status").textContent = error || (on ? LOADING : "");
     const loader = $("loader");
     if (error) {
       loader.classList.add("failed");
@@ -201,5 +195,5 @@
     if (!on) setTimeout(() => (loader.hidden = true), LOADER_FADE_MS);
   }
 
-  KF.ui = { showPanel, hidePanel, setStatus, bindToolbar, bindAbout, setPauseLabel, setLoading, setLoadProgress };
+  KF.ui = { showPanel, hidePanel, bindToolbar, bindAbout, setPauseLabel, setLoading, setLoadProgress };
 })();

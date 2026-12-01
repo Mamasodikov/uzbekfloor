@@ -47,13 +47,19 @@
   };
 
   // ───────────── Asset loading (images a block draws) ─────────────
+  // One download per file: atlases shared by several blocks (e.g. assets/ozod/sprites.webp) are fetched once
+  const imageCache = new Map();
   function loadImage(url) {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error("Could not load " + url));
-      img.src = url;
-    });
+    if (!imageCache.has(url)) {
+      imageCache.set(url, new Promise((resolve, reject) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Could not load " + url));
+        img.src = url;
+      }));
+    }
+    return imageCache.get(url);
   }
 
   /**

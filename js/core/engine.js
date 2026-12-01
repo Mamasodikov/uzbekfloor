@@ -23,10 +23,9 @@
       this.wy = (i + j) * SPACING * K - OY;
       this.res = this.def.res || RES;
       this.state = this.def.init ? this.def.init(1000 + index * 77, this.def.images, entry) : {};
-      this.lastTick = -1;
-      if (this.def.passive) return;   // passive plots are painted live (cheap vectors, no layers to hold)
-      this.bg = this.makeLayer();
-      this.fg = this.makeLayer();
+      // Vector-only plots (vacant, locked) are painted live every frame: no layers to hold in memory
+      if (this.def.passive || this.def.live) return;
+      this.bg = this.makeLayer();   // static art, cached once; the moving parts are painted straight on top
       const g = this.bg.getContext("2d");
       g.setTransform(this.res, 0, 0, this.res, OX * this.res, OY * this.res);
       this.def.drawStatic(g, this.state);
@@ -39,28 +38,20 @@
       return c;
     }
 
-    render(t, tick) {
-      if (tick === this.lastTick) return;
-      this.lastTick = tick;
-      const g = this.fg.getContext("2d");
-      g.setTransform(1, 0, 0, 1, 0, 0);
-      g.clearRect(0, 0, W * this.res, H * this.res);
-      g.drawImage(this.bg, 0, 0);
-      g.setTransform(this.res, 0, 0, this.res, OX * this.res, OY * this.res);
-      this.def.drawDynamic(g, t, tick, this.state);
-    }
-
     /**
-     * Paint the tile straight onto the screen at the current zoom (used when zoomed in past `res`).
-     * Block draw functions are pure (time + seeded state), so painting them every frame is safe.
+     * Paint the tile onto the screen at zoom z (screen px per unit) with its canvas corner at (sx, sy):
+     * the cached static layer while it is sharp enough, the source art when zoomed past `res`,
+     * then the moving parts straight on top. Block draw functions are pure (time + seeded state).
      */
-    drawDirect(ctx, z, sx, sy, t, tick) {
+    draw(ctx, z, sx, sy, t, tick) {
+      const cached = this.bg && z <= this.res * SHARP_SLACK;
+      if (cached) ctx.drawImage(this.bg, sx, sy, W * z, H * z);
       ctx.save();
       ctx.setTransform(z, 0, 0, z, sx + OX * z, sy + OY * z);
       ctx.beginPath();
       ctx.rect(-OX, -OY, W, H);   // same bounds as the cached layer
       ctx.clip();
-      this.def.drawStatic(ctx, this.state);
+      if (!cached) this.def.drawStatic(ctx, this.state);
       this.def.drawDynamic(ctx, t, tick, this.state);
       ctx.restore();
     }
@@ -162,12 +153,7 @@
         const [sx, sy] = tileScreen(tile, z);
         const w = Math.round(W * z), h = Math.round(H * z);
         if (sx > canvas.width || sy > canvas.height || sx + w < 0 || sy + h < 0) continue;
-        if (tile.def.passive || z > tile.res * SHARP_SLACK) {
-          tile.drawDirect(ctx, z, sx, sy, st.time, tick);
-        } else {
-          tile.render(st.time, tick);
-          ctx.drawImage(tile.fg, sx, sy, w, h);
-        }
+        tile.draw(ctx, z, sx, sy, st.time, tick);
       }
 
       if (st.hints)
@@ -176,11 +162,22 @@
       if (st.hover) drawBrackets(st.hover.tile, st.hover.zone, z, "#fff6c9");
     }
 
+    // The animations are 1–3 fps sprite loops, so ~30 fps is plenty: on 60/120 Hz screens most display
+    // frames are skipped. Anything that moves the view (drag, pinch, wheel, keys, hover) redraws at once,
+    // and a paused floor is not redrawn at all until the view changes.
+    const ANIM_FRAME_MS = 1000 / 30;
+    let lastDraw = -Infinity, lastView = "", lastHover = null;
+
     function frame(now) {
       const dt = Math.min(0.1, (now - st.last) / 1000 || 0);
       st.last = now;
       if (!st.paused) st.time += dt;
-      draw();
+      const view = `${cam.x},${cam.y},${cam.zoom},${canvas.width},${canvas.height},${st.hints}`;
+      const animDue = !st.paused && now - lastDraw >= ANIM_FRAME_MS - 2;
+      if (animDue || view !== lastView || st.hover !== lastHover) {
+        draw();
+        lastDraw = now; lastView = view; lastHover = st.hover;
+      }
       requestAnimationFrame(frame);
     }
 

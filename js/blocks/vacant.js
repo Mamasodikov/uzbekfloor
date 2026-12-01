@@ -39,6 +39,7 @@
   KF.defineBlock({
     id: "vacant",
     title: "Bo‘sh joy",
+    live: true,   // cheap vector art: painted every frame instead of holding a cached layer per plot
     hotspots: [
       {
         id: "vacant", title: "Bu joy bo‘sh — $10", floor: true,

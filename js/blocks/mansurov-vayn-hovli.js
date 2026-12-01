@@ -234,7 +234,7 @@
   };
 
   // ───────────── The G-class father: boasts, then sulks and starts to smoulder ─────────────
-  // One DAD_LOOP: DAD_BOAST seconds of boasting, then the upset frames while smoke and flames rise behind his back.
+  // One DAD_LOOP: DAD_BOAST seconds of boasting, then the upset frames while flames and smoke shoot out of his seat.
   const DAD_LOOP = 14, DAD_BOAST = 7;
   const DAD_BOAST_SEQ = [["dad", 0], ["dadBoast", 0], ["dad", 1], ["dadBoast", 1], ["dad", 2], ["dadBoast", 2], ["dad", 3], ["dadBoast", 3]];
   const DAD_SULK_SEQ = [["dadUpset", 1], ["dadUpset", 2], ["dadUpset", 3], ["dadUpset", 2]];
@@ -250,56 +250,61 @@
     return { key, burn: rise * fade };
   }
 
-  const SMOKE_PUFFS = 12, SMOKE_LIFE = 2.4, FLAMES = 9;
+  const SMOKE_PUFFS = 12, SMOKE_LIFE = 2.4, FLAMES = 5;
+  const BUTT_UP = 12.5, BUTT_BACK = 2.6;            // seat of his trousers: units above the feet / behind the body axis
+  const FLAME_ANGLE = 68 * Math.PI / 180;           // from straight up, tilted backwards: the blaze shoots out behind him
 
-  /** Thick smoke rising from behind a person whose feet are at (x, y); `side` is +1 when the back is screen-right. */
+  /** Thick smoke trailing from the seat of a person whose feet are at (x, y); `side` is +1 when the back is screen-right. */
   function smokeFx(g, x, y, t, k, side) {
-    const bx = x + 4 * side, by = y - 16;
+    const ox = x + (BUTT_BACK + 8) * side, oy = y - BUTT_UP - 2;     // puffs leave from the tip of the flames
     g.save();
     for (let i = 0; i < SMOKE_PUFFS; i++) {
       const u = (t / SMOKE_LIFE + i / SMOKE_PUFFS) % 1;
-      const r = 2 + u * 7;
-      g.globalAlpha = k * 0.78 * (1 - u) * Math.min(1, u * 6);
+      const r = 1.6 + u * 6.5;
+      g.globalAlpha = k * 0.75 * (1 - u) * Math.min(1, u * 6);
       const c = Math.round(55 + u * 95);
       g.fillStyle = `rgb(${c},${c},${c})`;
       g.beginPath();
-      g.arc(bx + side * (u * 9 + Math.sin(i * 1.7 + t * 1.3) * 2), by - 2 - u * 38, r, 0, Math.PI * 2);
+      g.arc(ox + side * (u * 12 + Math.sin(i * 1.7 + t * 1.3) * 1.5), oy - u * 24, r, 0, Math.PI * 2);
       g.fill();
     }
     g.restore();
   }
 
-  /** One cartoon tongue of flame: round root at (fx, fy), pointed tip h units up, swaying sideways. */
-  function tongue(g, fx, fy, w, h, sway, fill) {
+  /** One cartoon tongue of flame with its root at the origin, pointing straight up (rotate the context to aim it). */
+  function tongue(g, w, h, sway, fill) {
     g.fillStyle = fill;
     g.beginPath();
-    g.moveTo(fx, fy + w * 0.8);
-    g.bezierCurveTo(fx - w * 1.4, fy, fx - w * 0.6, fy - h * 0.5, fx + sway, fy - h);
-    g.bezierCurveTo(fx + w * 0.6, fy - h * 0.5, fx + w * 1.4, fy, fx, fy + w * 0.8);
+    g.moveTo(0, w * 0.8);
+    g.bezierCurveTo(-w * 1.4, 0, -w * 0.6, -h * 0.5, sway, -h);
+    g.bezierCurveTo(w * 0.6, -h * 0.5, w * 1.4, 0, 0, w * 0.8);
     g.fill();
   }
 
-  /** Flames licking up his back, painted over the edge of the sprite so the coat itself looks on fire. */
+  /** Flames shooting out of the seat of his trousers, backwards and a little up — painted behind the sprite. */
   function flameFx(g, x, y, t, k, side) {
-    const bx = x + 4.4 * side, by = y - 4;
+    const ox = x + BUTT_BACK * side, oy = y - BUTT_UP;
     g.save();
     g.globalCompositeOperation = "lighter";
     g.globalAlpha = k * 0.3;
-    const glowG = g.createRadialGradient(bx, by - 10, 0, bx, by - 10, 13);
+    const gx = ox + 4 * side, glowG = g.createRadialGradient(gx, oy, 0, gx, oy, 9);
     glowG.addColorStop(0, "#ff8a1f"); glowG.addColorStop(1, "rgba(255,120,20,0)");
     g.fillStyle = glowG;
-    g.beginPath(); g.arc(bx, by - 10, 13, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(gx, oy, 9, 0, Math.PI * 2); g.fill();
     g.globalCompositeOperation = "source-over";
     g.globalAlpha = Math.min(1, k * 1.2);
     for (let i = 0; i < FLAMES; i++) {
-      // roots spread up his back from the coat hem to the shoulder blade
-      const fx = bx + side * (Math.sin(i * 2.3) * 1.2), fy = by - (i / (FLAMES - 1)) * 15;
-      const h = k * (6 + 3 * Math.sin(t * 9 + i * 2.1) + 1.8 * Math.sin(t * 14 + i));
+      const spread = (i - (FLAMES - 1) / 2) * 0.2 + 0.08 * Math.sin(t * 5 + i);   // a small fan of tongues
+      const h = k * (10 + 3 * Math.sin(t * 10 + i * 2.1) + 1.8 * Math.sin(t * 15 + i));
       if (h <= 0.8) continue;
-      const w = 1.5 + 0.4 * Math.sin(t * 7 + i), sway = side * (0.6 + 1.1 * Math.sin(t * 6 + i * 1.3));
-      tongue(g, fx, fy, w, h, sway, "#e8420c");                  // red-orange outer flame
-      tongue(g, fx, fy, w * 0.62, h * 0.66, sway * 0.7, "#ff9d0a");
-      tongue(g, fx, fy + 0.2, w * 0.32, h * 0.38, sway * 0.4, "#ffe066");   // yellow core
+      const w = 1.7 + 0.35 * Math.sin(t * 8 + i), sway = 0.8 * Math.sin(t * 7 + i * 1.3);
+      g.save();
+      g.translate(ox, oy + (i - 2) * 0.5);
+      g.rotate(side * (FLAME_ANGLE + spread));
+      tongue(g, w, h, sway, "#e8420c");                         // red-orange outer flame
+      tongue(g, w * 0.62, h * 0.66, sway * 0.7, "#ff9d0a");
+      tongue(g, w * 0.32, h * 0.38, sway * 0.4, "#ffe066");      // yellow core
+      g.restore();
     }
     g.restore();
   }
@@ -336,7 +341,7 @@
       { id: "sohiba", title: "Sohiba", text: "Bobur Mansurov vaynlaridagi aktrisa. Bu yerda u qozon boshida: ovqat pishguncha hammani kuldiradi.", rects: [castRect("sohiba"), propRect("ochoq")], z: castZ("sohiba") },
       { id: "grandpa", title: "Bobur Mansurov", text: "Jahldor bobo rolida: hassasini silkitib, sho‘x nevarasini quvlayapti.", rects: [castRect("grandpa")], z: castZ("grandpa") },
       { id: "kid", title: "Shahriyor Baxtiyorov", text: "Sho‘x bola rolida: bobosining oldida qiliq qilib, hassadan qochib yuribdi.", rects: [castRect("kid")], z: castZ("kid") },
-      { id: "dad", title: "Bobur Mansurov", text: "Gelikli ota rolida: yangi «Gelik» bilan maqtanadi — keyin esa mashinasiga begona yigitlar suyanib olganini ko‘rib, xafa bo‘lib, ichi yonib ketadi.", rects: [castRect("dad")], z: castZ("dad") },
+      { id: "dad", title: "Bobur Mansurov", text: "Gelikli ota rolida: yangi «Gelik» bilan maqtanadi — keyin esa mashinasiga begona yigitlar suyanib olganini ko‘rib, xafa bo‘ladi va «ko‘t»idan o‘t chiqib ketadi.", rects: [castRect("dad")], z: castZ("dad") },
       { id: "bomj", title: "Bobur Mansurov", text: "«Chiqindixonadagi motivator» — eng mashhur vaynlaridan biriga ishora: bomj axlat konteyneridan dollar topib oldi!", rects: [castRect("bomj")], z: castZ("bomj") },
       { id: "trash", title: "Axlat konteyneri", text: "Bobur vayn olishni aynan «musorka»dan boshlagan — Diyora Usmonova bilan ham chiqindixonada vayn suratga olgan.", rects: [propRect("trash")], z: propZ("trash") },
       { id: "seller", title: "Bobur Mansurov", text: "Bozorchi rolida: qovunini maqtab, xaridor chaqiryapti.", rects: [castRect("seller")], z: castZ("seller") },
@@ -403,9 +408,11 @@
           const facing = flip !== Boolean(FACES_RIGHT[name] && FACES_RIGHT[name][fi]);   // per-frame facing fix
           if (!on) shadow(g, a[0], a[1], 4.2 * scale, 0.24);
           const back = flip ? -1 : 1;                               // he faces left, so his back is screen-right
-          if (burn > 0) smokeFx(g, a[0], a[1], t, burn, back);      // smoke rises from behind him
+          if (burn > 0) {                                           // his trousers catch fire: smoke and flames out of the seat
+            smokeFx(g, a[0], a[1], t, burn, back);
+            flameFx(g, a[0], a[1], t, burn, back);
+          }
           sprite(g, img, f, a[0], a[1] - lift - hop, facing, scale, TILT[name]);
-          if (burn > 0) flameFx(g, a[0], a[1], t, burn, back);      // and his back catches fire
           if (on === "car") spriteClipped(g, props, PROPS.car, SUNROOF_LIP);   // body sinks into the sunroof
         }]);
       }

@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    BLOCK · Xamdam Sobirov school-hall concert
    Room art: GPT Image 2.6 (one outer wall — this block sits on the floor's back edge).
-   Character frames: Nano Banana 2.1; singer from reference photos with GPT Image 2.6.
+   Character frames: Nano Banana 2.1; singers (Xamdam, Rayhon) from reference photos with GPT Image 2.6.
    The code places the frames, animates them and adds lights,
    lettering on top of the room picture.
    ═══════════════════════════════════════════════════════════════ */
@@ -20,6 +20,7 @@
   const LIFT = 10;  // floor sits on top of the grid rims (rim height 10), flush with the cell lines
   const SPRITE_SCALE = 1.15;                                     // people ≈ 34 units tall
   const SINGER_SCALE = 0.57;                                     // singer atlas is higher-res
+  const RAYHON_SCALE = 0.53;                                     // duet partner, a little shorter than Xamdam
 
   /** Room-art pixel → block-local units (origin at the back floor corner). */
   const px = (x, y) => [(x - ART.cx) / ART.s, (y - ART.cy) / ART.s];
@@ -31,8 +32,9 @@
 
   // ───────────── Singer atlas (separate hi-res sheet, half-scale coords) ─────────────
   const SINGER_FRAMES = [[0, 0, 112, 380, 40.5], [120, 0, 146, 380, 36.0], [274, 0, 154, 380, 36.5], [436, 0, 166, 380, 36.5], [610, 0, 174, 380, 36.0], [792, 0, 158, 380, 31.0], [958, 0, 177, 380, 44.0], [1143, 0, 112, 380, 40.5]];  // [x, y, w, h, footX] in singer.webp
+  // Rayhon G‘aniyeva, 8-frame singing loop in rayhon.webp; drawn three-quarter front, facing screen-right
+  const RAYHON_FRAMES = [[0, 3, 106, 379, 48.0], [114, 3, 182, 379, 49.1], [304, 3, 112, 379, 47.0], [424, 3, 140, 379, 49.0], [572, 1, 164, 381, 58.2], [744, 0, 157, 382, 48.6], [909, 1, 202, 381, 69.5], [1119, 0, 109, 382, 50.6]];
   const FRAMES = {
-    dancer: [[662, 0, 77, 180, 41.5], [559, 200, 107, 156, 65.1], [773, 200, 129, 153, 60.8], [668, 200, 103, 155, 53.2]],
     fanHood: [[939, 0, 57, 174, 38.9], [342, 0, 70, 184, 37.2]],
     fanPhone: [[434, 200, 63, 163, 34.4], [811, 0, 62, 178, 36.4]],
     fanWave: [[414, 0, 76, 184, 41.8], [265, 0, 75, 185, 42.9]],
@@ -174,13 +176,14 @@
     assets: {
       room: "assets/hamdam/room.webp",
       atlas: "assets/hamdam/sprites.webp",
-      singer: "assets/hamdam/singer.webp"
+      singer: "assets/hamdam/singer.webp",
+      rayhon: "assets/hamdam/rayhon.webp",
     },
 
     hotspots: [
       { id: "banner", title: "Xamdam Sobirov", text: "O‘zbek estrada xonandasi, 1989-yil 6-yanvarda Navoiy viloyatida tug‘ilgan. Ijodini institutdagi kursdoshlari bilan tuzgan «Mango» guruhida boshlagan, keyin yakkaxon bo‘lgan. Musiqadan oldin kollejni tugatmay Rossiyaga ketgan va qurilishlarda kam maoshga ishlagan.", rects: [R(795, 186, 1135, 478)] },
       { id: "singer", title: "Xamdam Sobirov", text: "San’atkorning o‘zi sahnada — maktab zalida jonli ijro.", rects: [R(665, 669, 782, 893)] },
-      { id: "dancers", title: "Qizil ko‘ylak", text: "Qizil libosdagi raqqosalar uning «Qizil ko‘ylak» qo‘shig‘iga ishora.", rects: [R(548, 630, 655, 825), R(831, 669, 938, 864)] },
+      { id: "rayhon", title: "Rayhon G‘aniyeva", text: "O‘zbekistonda xizmat ko‘rsatgan artist, 1978-yil 16-sentyabrda Toshkentda aktyorlar oilasida tug‘ilgan: onasi Tamara Shokirova, otasi Otabek G‘aniyev. Professional sahnaga 1999-yilda chiqqan. Xamdam Sobirov bilan «Qizil ko‘ylak» duetini kuylagan — qizil libos ham shu qo‘shiqdan.", rects: [R(820, 650, 915, 870)] },
       { id: "roses", title: "Qora atirgul", text: "Qora atirgullar — Ziyoda bilan kuylagan «Qora atirgul» dueti uchun.", rects: [R(352, 659, 450, 893)] },
       { id: "mango", title: "Mango", text: "Mango yashigi — yakkaxon faoliyatidan oldin kursdoshlari bilan tuzgan «Mango» guruhi sharafiga.", rects: [R(69, 854, 303, 1069)] },
       { id: "board", title: "Maktabimda", text: "Maktab zali «Maktabimda» (2021) qo‘shig‘iga ishora. Afisha.uz uni qo‘shiq va kliplaridagi yangi yo‘nalishning boshlanishi deb ataydi.", rects: [R(987, 424, 1315, 825)] },
@@ -211,16 +214,16 @@
       drawBanners(g, tick);
       drawStageGlow(g, t);
 
+      // Rayhon stands just behind and right of Xamdam, mirrored to sing towards him and the hall
+      const rayhonAt = px(868, 862);
+      const rf = RAYHON_FRAMES[Math.floor(t * 2.6 + 3) % RAYHON_FRAMES.length];
+      sprite(g, this.images.rayhon, rf, rayhonAt[0], rayhonAt[1], true, RAYHON_SCALE);
+
       // Singer (from hi-res singer atlas — 8 frame loop)
       const singerAt = px(714, 879);
       const singerX = singerAt[0];
       sprite(g, singerAtlas, singerFrame(t, 3), singerAt[0], singerAt[1], false, SINGER_SCALE);
 
-      // Dancers on the stage
-      const sway = Math.sin(t * 2) * 1.2;
-      const d1 = px(598, 813), d2 = px(882, 852);
-      sprite(g, atlas, frameAt("dancer", t, 5), d1[0] + sway, d1[1], false, 1.05);
-      sprite(g, atlas, frameAt("dancer", t, 5, 2), d2[0] - sway, d2[1], true, 1.05);
 
       // Janitor and crowd, painted back to front
       const items = [];

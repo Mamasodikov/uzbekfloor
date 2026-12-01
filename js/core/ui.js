@@ -107,10 +107,21 @@
     return { ...link, href: `${link.href}${link.href.includes("?") ? "&" : "?"}text=${text}` };
   }
 
+  // ───────────── Stat tiles (about panel) ─────────────
+  /** One small tile: a big number over a short label. */
+  function statTile({ value, label }) {
+    const tile = document.createElement("div");
+    tile.className = "stat";
+    const num = document.createElement("strong");
+    num.textContent = value;
+    tile.append(num, labelSpan(label));
+    return tile;
+  }
+
   // ───────────── Info panel ─────────────
   /**
    * @param {string} blockTitle  shown as the eyebrow
-   * @param {object} hs          hotspot: { title, text, links? } — "{id}" in text/links is the plot id
+   * @param {object} hs          hotspot: { title, text, stats?, links? } — "{id}" in text/links is the plot id
    * @param {Array}  [socials]   block-level artist links, shown on every hotspot of the block
    * @param {string} [blockId]   plot id ("C2"), appended to the eyebrow
    */
@@ -118,6 +129,9 @@
     $("panel-block").textContent = blockId ? `${blockTitle} · #${blockId}` : blockTitle;
     $("panel-title").textContent = fillId(hs.title, blockId);
     $("panel-text").textContent = fillId(hs.text, blockId);
+    const stats = $("panel-stats");
+    stats.replaceChildren(...(hs.stats || []).map(statTile));
+    stats.hidden = stats.childElementCount === 0;
     const row = $("panel-links");
     row.replaceChildren(
       ...(hs.links || []).map((l) => linkButton(withDraft(l, blockId), "cta")),
@@ -136,13 +150,16 @@
   const ABOUT = {
     eyebrow: "Loyiha haqida",
     title: "UZBEK FLOOR",
-    text: (built, free) =>
+    stats: (built, free) => [
+      { value: built, label: "xona qurilgan" },
+      { value: free, label: "joy bo‘sh" },
+    ],
+    text:
       "O‘zbek san’atkorlari va bloggerlarining jonli izometrik maydoni. " +
       "Har bir blok — bitta sahna: qahramonlarni bosing, ular haqida o‘qing va ijtimoiy tarmoqlariga o‘ting. " +
       "Bu yer faqat mashhurlar uchun emas — oddiy inson ham o‘z blokini ochib, oilasi, do‘stlari, " +
       "kichik biznesi yoki sevimli mashg‘ulotini shu maydonga olib chiqishi mumkin. " +
-      `Hozir ${built} ta xona qurilgan, ${free} ta joy bo‘sh — o‘z blokingizni $10 ga oling. ` +
-      "Atrofdagi qolgan bloklar esa Yangi yilga ochiladi.",
+      "Bo‘sh joyga o‘z blokingizni $10 ga oling. Atrofdagi qolgan bloklar esa Yangi yilga ochiladi.",
     links: [{
       type: "telegram", href: "https://t.me/mamasodikoff", label: "Blok olish · t.me/mamasodikoff",
       draft: "Assalomu alaykum! UZBEK FLOOR’da blok olmoqchiman.",
@@ -152,7 +169,9 @@
   /** Opens the project info panel when the title is clicked. */
   function bindAbout({ built, free }) {
     $("about").addEventListener("click", () =>
-      showPanel(ABOUT.eyebrow, { title: ABOUT.title, text: ABOUT.text(built, free), links: ABOUT.links }));
+      showPanel(ABOUT.eyebrow, {
+        title: ABOUT.title, stats: ABOUT.stats(built, free), text: ABOUT.text, links: ABOUT.links,
+      }));
   }
 
   // ───────────── Toolbar ─────────────

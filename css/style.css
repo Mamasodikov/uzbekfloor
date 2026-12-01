@@ -92,6 +92,16 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .panel .eyebrow { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
 .panel h2 { margin: 0; font: 400 16px/1.25 var(--font-display); color: var(--gold); text-wrap: balance; }
 .panel p.body { margin: 10px 0 0; }
+
+/* About panel: block counts as small tiles above the text */
+.panel .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
+.panel .stats[hidden] { display: none; }
+.panel .stat {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 6px; background: rgba(255, 255, 255, 0.03);
+}
+.panel .stat strong { font: 400 24px/1 var(--font-display); color: var(--gold); font-variant-numeric: tabular-nums; }
+.panel .stat span { font-size: 12px; line-height: 1.2; color: var(--muted); }
 .panel .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .panel .links[hidden] { display: none; }
 .panel .cta, .panel .social {

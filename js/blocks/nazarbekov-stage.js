@@ -26,10 +26,7 @@
   // ───────────── Atlases: frames are [x, y, w, h, footX] ─────────────
   const SINGER_FRAMES = [[0, 0, 106, 370, 35.5], [114, 0, 133, 370, 35.5], [255, 0, 154, 370, 52.0], [417, 0, 172, 370, 48.5], [597, 0, 154, 370, 40.5], [759, 0, 174, 370, 32.0], [941, 0, 121, 370, 31.5], [1070, 0, 107, 370, 40.5]];
   const FRAMES = {
-    fanHood: [[0, 0, 105, 182, 60.5], [111, 0, 118, 182, 71.0], [235, 0, 118, 182, 63.5], [359, 0, 105, 182, 61.0]],
-    fanPhone: [[0, 188, 79, 183, 39.8], [85, 188, 80, 183, 36.0], [171, 188, 78, 183, 37.6], [255, 188, 78, 183, 37.6]],
-    fanWave: [[0, 377, 123, 195, 35.5], [129, 377, 102, 195, 35.5], [237, 377, 108, 195, 37.5], [351, 377, 121, 195, 36.5]],
-    fanGirl: [[0, 578, 92, 207, 50.5], [98, 578, 83, 207, 41.5], [187, 578, 83, 207, 40.3], [276, 578, 92, 207, 49.3]],
+    // the jumping kids of this atlas (fanHood … fanGirl, y 0–785) now dance in the Ozoda Nursaidova yard
     elder: [[0, 791, 126, 188, 56.9], [132, 791, 110, 188, 47.0], [248, 791, 109, 188, 45.9], [363, 791, 126, 188, 56.0]],
     karnayA: [[0, 985, 220, 212, 31.5], [226, 985, 220, 212, 31.5], [452, 985, 226, 212, 40.0], [684, 985, 222, 212, 32.5]],
     karnayB: [[0, 1203, 225, 229, 32.0], [231, 1203, 225, 229, 29.0], [462, 1203, 218, 229, 25.0], [686, 1203, 226, 229, 30.0]],
@@ -39,7 +36,15 @@
     dancerA: [[0, 2045, 92, 201, 33.0], [98, 2045, 120, 201, 49.0], [224, 2045, 144, 201, 62.5], [374, 2045, 135, 201, 54.0], [515, 2045, 114, 201, 41.5], [635, 2045, 92, 201, 34.0]],
     dancerB: [[0, 2252, 93, 214, 34.5], [99, 2252, 120, 214, 49.5], [225, 2252, 147, 214, 63.5], [378, 2252, 140, 214, 53.5], [524, 2252, 114, 214, 41.0], [644, 2252, 92, 214, 34.0]],
   };
-  const FAN_TYPES = ["fanHood", "fanPhone", "fanWave", "fanGirl", "elder"];
+  // Calm young fans (assets/ozod/fans.webp): seen from behind, facing up-left, gently swaying in place
+  const FAN_FRAMES = {
+    atlasGirl: [[8, 9, 73, 201, 31.2], [89, 9, 85, 201, 39.9], [182, 8, 74, 202, 31.6], [264, 9, 76, 201, 31.6]],
+    doppiClap: [[8, 218, 77, 199, 39.4], [93, 218, 70, 199, 32.4], [171, 218, 68, 199, 29.9], [247, 218, 76, 199, 38.1]],
+    phoneGirl: [[8, 425, 84, 195, 35.0], [100, 425, 87, 195, 36.7], [195, 425, 84, 195, 35.2], [287, 425, 84, 195, 34.4]],
+    heartBoy: [[8, 628, 67, 205, 28.4], [83, 630, 67, 203, 28.0], [158, 628, 67, 205, 28.1], [233, 628, 67, 205, 28.0]],
+  };
+  // [frames, atlas] — the elder still comes from the main atlas
+  const FAN_TYPES = [["atlasGirl", "fans"], ["doppiClap", "fans"], ["phoneGirl", "fans"], ["elder", "atlas"], ["heartBoy", "fans"], ["atlasGirl", "fans"]];
 
   // ───────────── Guests borrowed from the Xamdam Sobirov hall (assets/hamdam/sprites.webp) ─────────────
   const GUEST_SCALE = 0.85;
@@ -54,7 +59,6 @@
   };
   const GUEST_TYPES = ["dad", "fanPhone", "rose", "fanWave", "fanGirl", "elder", "fanHood"];
   const GUEST_SPOTS = [[665, 1130], [880, 1135], [660, 1200], [885, 1210], [655, 1270], [890, 1280]];
-  const HOOD_HOP = [0, 1.5, 4, 1.5];   // the jumping fan leaves the floor on the peak frame
 
   // Shown both on the singer himself and on his name banner on the back wall
   const BIO = "O‘zbek xonandasi, 1974-yil 7-mayda Andijon viloyatining Shahrixon tumanida tug‘ilgan. 1994-yildan sahnada, 2002–2008-yillarda «O‘zbeknavo» ansamblining yakkaxoni bo‘lgan, keyinroq O‘zbekiston Madaniyat vaziri bo‘lgan.";
@@ -155,6 +159,7 @@
       atlas: "assets/ozod/sprites.webp",
       singer: "assets/ozod/singer.webp",
       guests: "assets/hamdam/sprites.webp",
+      fans: "assets/ozod/fans.webp",
     },
 
     hotspots: [
@@ -167,12 +172,15 @@
       { id: "camera", title: "Kamera", text: "Qizil chiroq yonib turibdi — bugungi konsert yozib olinmoqda.", rects: [R(700, 1100, 840, 1460)] },
       { id: "speakers", title: "Kolonkalar", text: "Sahnaning ikki tomonida odam bo‘yi baravar kolonkalar.", rects: [R(335, 645, 435, 865), R(1100, 645, 1200, 865)] },
       { id: "marquee", title: "Ozodbek Nazarbekov", text: BIO, rects: [R(690, 290, 850, 600)] },
-      { id: "crowd", title: "Tomoshabinlar", text: "Kimdir sakraydi, kimdir qo‘l silkitadi, kimdir butun konsertni telefoniga yozib oladi.", rects: [R(600, 960, 940, 1300)] },
+      { id: "crowd", title: "Tomoshabinlar", text: "Yoshlar qo‘shiqni maromida, sekin chayqalib tinglashadi: kimdir ohista qarsak chaladi, kimdir qo‘lini ko‘ksiga qo‘ygan, kimdir konsertni telefoniga yozib oladi.", rects: [R(600, 960, 940, 1300)] },
     ],
 
     init(seed) {
       const r = rng(seed + 7);
-      const crowd = FAN_SPOTS.map((p, i) => ({ at: px(p[0], p[1]), type: FAN_TYPES[i % FAN_TYPES.length], fps: 2 + r() * 1.5, phase: r() * 4 }));
+      const crowd = FAN_SPOTS.map((p, i) => {
+        const [type, atlas] = FAN_TYPES[i % FAN_TYPES.length];
+        return { at: px(p[0], p[1]), type, atlas, fps: 0.9 + r() * 0.6, phase: r() * 4 };   // slow: they sway, not jump
+      });
       const guests = GUEST_SPOTS.map((p, i) => ({ at: px(p[0], p[1]), type: GUEST_TYPES[i % GUEST_TYPES.length], fps: 1.6 + r() * 1.4, phase: r() * 4 }));
       return { crowd, guests };
     },
@@ -224,9 +232,10 @@
       }
       // Audience frames face up-left by default; fans left of the singer mirror to face him
       for (const f of s.crowd) {
-        const idx = frameIndex(FRAMES[f.type], t, f.fps, f.phase);
-        const hop = f.type === "fanHood" ? HOOD_HOP[idx] : 0;
-        items.push([f.at[1], () => sprite(g, atlas, FRAMES[f.type][idx], f.at[0], f.at[1] - hop, f.at[0] < singerX)]);
+        const list = f.atlas === "fans" ? FAN_FRAMES[f.type] : FRAMES[f.type];
+        const img = f.atlas === "fans" ? this.images.fans : atlas;
+        const idx = frameIndex(list, t, f.fps, f.phase);
+        items.push([f.at[1], () => sprite(g, img, list[idx], f.at[0], f.at[1], f.at[0] < singerX)]);
       }
       // Sobirov-hall guests face up-right by default; mirror them when they stand right of the singer
       for (const f of s.guests) {

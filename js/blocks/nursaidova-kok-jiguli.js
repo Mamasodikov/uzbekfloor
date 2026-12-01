@@ -42,6 +42,16 @@
   };
   const HOP = { bow: [0, 3, 2, 0] };   // the little girl leaves the floor on her jump frames
 
+  // ───────────── Kids who ran over from the Ozodbek Nazarbekov hall (assets/ozod/sprites.webp) ─────────────
+  // Same atlas and scale as that block; seen from behind, facing up-left towards the stage
+  const KID_FRAMES = {
+    fanHood: [[0, 0, 105, 182, 60.5], [111, 0, 118, 182, 71.0], [235, 0, 118, 182, 63.5], [359, 0, 105, 182, 61.0]],
+    fanPhone: [[0, 188, 79, 183, 39.8], [85, 188, 80, 183, 36.0], [171, 188, 78, 183, 37.6], [255, 188, 78, 183, 37.6]],
+    fanWave: [[0, 377, 123, 195, 35.5], [129, 377, 102, 195, 35.5], [237, 377, 108, 195, 37.5], [351, 377, 121, 195, 36.5]],
+    fanGirl: [[0, 578, 92, 207, 50.5], [98, 578, 83, 207, 41.5], [187, 578, 83, 207, 40.3], [276, 578, 92, 207, 49.3]],
+  };
+  const KID_HOP = { fanHood: [0, 1.5, 4, 1.5] };   // the jumping kid leaves the floor on the peak frame
+
   // ───────────── Layout (room-art pixels) ─────────────
   const SINGER_AT = [700, 745];   // on the carpet of the little stage
   // [x, y, frames, flip, fps, phase]
@@ -55,6 +65,12 @@
     [1000, 1038, "grandma", 2.2, 0], [1125, 989, "cap", 2, 1.3], [895, 1060, "bow", 3, 0.4],
     [1085, 1121, "boombox", 2.5, 2.1], [1225, 1068, "scarf", 2.4, 0.9], [975, 1181, "cap", 1.8, 2.7],
     [850, 1166, "scarf", 2.1, 1.6], [1180, 1200, "grandma", 2, 3.1], [1310, 1146, "bow", 2.8, 1.1],
+  ];
+
+  // [x, y, frames, fps, phase] — jumping kids in front of the little stage
+  const KIDS = [
+    [560, 905, "fanHood", 2.6, 0], [660, 950, "fanWave", 2.2, 1.1], [760, 1010, "fanGirl", 2.4, 0.5],
+    [790, 1260, "fanPhone", 2, 2.3], [905, 1320, "fanHood", 2.8, 1.7],
   ];
 
   // Warm bulbs on the wall string and the car's four round headlights (room-art pixels)
@@ -126,12 +142,14 @@
       room: "assets/ozoda/room.webp",
       atlas: "assets/ozoda/sprites.webp",
       singer: "assets/ozoda/singer.webp",
+      kids: "assets/ozod/sprites.webp",
     },
 
     hotspots: [
       { id: "singer", title: "Ozoda Nursaidova", text: "O‘zbekistonda xizmat ko‘rsatgan artist. 2000-yilda uning «Ketma» qo‘shig‘i YouTube’dan ancha oldin butun MDHga tarqalgan.", rects: [R(655, 534, 750, 751)] },
       { id: "car", title: "Ko‘k jiguli", text: "2024-yilgi xitidagi ko‘k «Jiguli». Klip yuklanganidan ikki hafta o‘tib YouTube’da 47,5 million martadan ko‘p ko‘rilgan.", rects: [R(125, 966, 575, 1245)] },
       { id: "story", title: "O‘z hayotidan", text: "Ozodaning aytishicha, klip uning o‘z hayotidan olingan. Keyinroq «Lada» qo‘shig‘i bu hikoyani yakunlagan.", rects: [R(20, 140, 760, 569)] },
+      { id: "kids", title: "Sakrayotgan bolalar", text: "Qo‘shni konsert zalidan yugurib kelishgan — endi Ozodaning qo‘shig‘iga sakrab-sakrab raqs tushishyapti.", rects: KIDS.map(([x, y]) => R(x - 40, y - 165, x + 40, y + 8)) },
       { id: "couple", title: "Klipdagi juftlik", text: "Qora no‘xatli qizil ko‘ylakdagi qiz va oq kostyumdagi yigit — to‘g‘ri klip afishasidan.", rects: [R(770, 740, 960, 934)] },
       { id: "boombox", title: "Kassetali magnitofon", text: "Taburetkadagi kassetali magnitofon — retro uslubdagi qo‘shiq uchun.", rects: [R(865, 652, 960, 838)] },
       { id: "neighbours", title: "Butun mahalla", text: "Qo‘shnilar hovliga qo‘shiq tinglashga chiqishdi: buvijonlar, bolalar va magnitofonli yigit.", rects: [R(830, 860, 1360, 1215)] },
@@ -175,6 +193,14 @@
         const idx = frameIndex(list, t, n[3], n[4]);
         const hop = HOP[n[2]] ? HOP[n[2]][idx] : 0;
         items.push([p[1], () => sprite(g, atlas, list[idx], p[0], p[1] - hop, p[0] < singerAt[0])]);
+      }
+      // Kids from the concert hall: same facing rule as the neighbours
+      for (const k of KIDS) {
+        const p = px(k[0], k[1]);
+        const list = KID_FRAMES[k[2]];
+        const idx = frameIndex(list, t, k[3], k[4]);
+        const hop = KID_HOP[k[2]] ? KID_HOP[k[2]][idx] : 0;
+        items.push([p[1], () => sprite(g, this.images.kids, list[idx], p[0], p[1] - hop, p[0] < singerAt[0])]);
       }
       items.sort((a, b) => a[0] - b[0]);
       for (const it of items) it[1]();

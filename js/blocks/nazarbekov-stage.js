@@ -56,6 +56,9 @@
   const GUEST_SPOTS = [[665, 1130], [880, 1135], [660, 1200], [885, 1210], [655, 1270], [890, 1280]];
   const HOOD_HOP = [0, 1.5, 4, 1.5];   // the jumping fan leaves the floor on the peak frame
 
+  // Shown both on the singer himself and on his name banner on the back wall
+  const BIO = "O‘zbek xonandasi, 1974-yil 7-mayda Andijon viloyatining Shahrixon tumanida tug‘ilgan. 1994-yildan sahnada, 2002–2008-yillarda «O‘zbeknavo» ansamblining yakkaxoni bo‘lgan, keyinroq O‘zbekiston Madaniyat vaziri bo‘lgan.";
+
   // ───────────── Layout (room-art pixels) ─────────────
   const SINGER_AT = [740, 888];   // front of the stage, beside the microphone stand
   const DANCERS = [[560, 835, "dancerA", false], [985, 840, "dancerB", true]];
@@ -155,7 +158,7 @@
     },
 
     hotspots: [
-      { id: "singer", title: "Ozodbek Nazarbekov", text: "Mikrofon yonida san’atkorning o‘zi — to‘q rangli kostyum va qora do‘ppida.", rects: [R(700, 700, 790, 890)] },
+      { id: "singer", title: "Ozodbek Nazarbekov", text: BIO, rects: [R(700, 700, 790, 890)] },
       { id: "karnay", title: "Karnay", text: "Ikki sozanda uzun mis karnaylarni sahna uzra ko‘taradi. Aynan shu karnaylar o‘zbek to‘ylari va bayramlarini boshlab beradi.", rects: [R(440, 700, 540, 860), R(1010, 700, 1110, 865)] },
       { id: "dancers", title: "Atlas raqqosalari", text: "Liboslar atlas ipagining ikat naqshida. Farg‘ona vodiysidagi Marg‘ilon aynan shu mato bilan mashhur.", rects: [R(520, 690, 610, 840), R(940, 690, 1030, 845)] },
       { id: "doira", title: "Doira", text: "Ichiga metall halqalar qadalgan doira. Butun ansamblning ritmini ushlab turadi.", rects: [R(590, 640, 690, 775)] },
@@ -163,7 +166,7 @@
       { id: "keys", title: "Sintezator", text: "Har bir to‘y ansamblida bor. Bu sozanda orqa burchakdan hech qayoqqa ketmaydi.", rects: [R(850, 640, 960, 775)] },
       { id: "camera", title: "Kamera", text: "Qizil chiroq yonib turibdi — bugungi konsert yozib olinmoqda.", rects: [R(700, 1100, 840, 1460)] },
       { id: "speakers", title: "Kolonkalar", text: "Sahnaning ikki tomonida odam bo‘yi baravar kolonkalar.", rects: [R(335, 645, 435, 865), R(1100, 645, 1200, 865)] },
-      { id: "marquee", title: "Ozodbek Nazarbekov", text: "O‘zbek xonandasi, 1974-yil 7-mayda Andijon viloyatining Shahrixon tumanida tug‘ilgan. 1994-yildan sahnada, 2002–2008-yillarda «O‘zbeknavo» ansamblining yakkaxoni bo‘lgan, keyinroq O‘zbekiston Madaniyat vaziri bo‘lgan.", rects: [R(690, 290, 850, 600)] },
+      { id: "marquee", title: "Ozodbek Nazarbekov", text: BIO, rects: [R(690, 290, 850, 600)] },
       { id: "crowd", title: "Tomoshabinlar", text: "Kimdir sakraydi, kimdir qo‘l silkitadi, kimdir butun konsertni telefoniga yozib oladi.", rects: [R(600, 960, 940, 1300)] },
     ],
 

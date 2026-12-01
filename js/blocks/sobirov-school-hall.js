@@ -34,6 +34,14 @@
   const SINGER_FRAMES = [[0, 0, 112, 380, 40.5], [120, 0, 146, 380, 36.0], [274, 0, 154, 380, 36.5], [436, 0, 166, 380, 36.5], [610, 0, 174, 380, 36.0], [792, 0, 158, 380, 31.0], [958, 0, 177, 380, 44.0], [1143, 0, 112, 380, 40.5]];  // [x, y, w, h, footX] in singer.webp
   // Rayhon G‘aniyeva, 8-frame singing loop in rayhon.webp; drawn three-quarter front, facing screen-right
   const RAYHON_FRAMES = [[0, 3, 106, 379, 48.0], [114, 3, 182, 379, 49.1], [304, 3, 112, 379, 47.0], [424, 3, 140, 379, 49.0], [572, 1, 164, 381, 58.2], [744, 0, 157, 382, 48.6], [909, 1, 202, 381, 69.5], [1119, 0, 109, 382, 50.6]];
+  // The school couple from the «Maktabimda» clip, couple.webp: he faces screen-right, she faces screen-left
+  const COUPLE_FRAMES = {
+    schoolBoy: [[6, 6, 223, 394, 48.9], [235, 6, 188, 394, 49.5], [429, 7, 156, 393, 61.5], [591, 11, 151, 389, 54.1]],
+    schoolGirl: [[748, 36, 107, 364, 46.8], [861, 40, 106, 360, 46.0], [973, 36, 137, 364, 49.8], [1116, 36, 176, 364, 68.7]],
+  };
+  const COUPLE_SCALE = 0.48;
+  // [x, y, frames, fps, phase] in room-art px: on the floor between the stage steps and the stacked desks
+  const COUPLE = [[1050, 990, "schoolBoy", 0.8, 0], [1128, 1032, "schoolGirl", 0.8, 2.5]];
   const FRAMES = {
     fanHood: [[939, 0, 57, 174, 38.9], [342, 0, 70, 184, 37.2]],
     fanPhone: [[434, 200, 63, 163, 34.4], [811, 0, 62, 178, 36.4]],
@@ -42,7 +50,6 @@
     elder: [[741, 0, 68, 180, 41.5], [200, 0, 63, 192, 33.3]],
     rose: [[184, 200, 65, 168, 30.8], [367, 200, 65, 164, 30.7]],
     dad: [[0, 0, 61, 198, 26.4], [133, 0, 65, 195, 40.6]],
-    janitor: [[64, 200, 118, 169, 38.2], [251, 200, 114, 165, 67.2]],
   };
   const FAN_TYPES = ["fanHood", "fanPhone", "fanWave", "fanGirl", "elder", "rose", "dad"];
 
@@ -144,13 +151,6 @@
 
   // ═════════════ CHARACTERS ═════════════
 
-  function janitorPos(t) {
-    const u = (Math.sin(t * 0.35) + 1) / 2;
-    const prev = (Math.sin((t - 0.05) * 0.35) + 1) / 2;
-    const p = px(997 + u * 195, 962 + u * 112);
-    return { x: p[0], y: p[1], flip: u < prev };
-  }
-
   function buildCrowd() {
     const r = rng(1989);
     const out = [];
@@ -178,6 +178,7 @@
       atlas: "assets/hamdam/sprites.webp",
       singer: "assets/hamdam/singer.webp",
       rayhon: "assets/hamdam/rayhon.webp",
+      couple: "assets/hamdam/couple.webp",
     },
 
     hotspots: [
@@ -188,7 +189,7 @@
       { id: "mango", title: "Mango", text: "Mango yashigi — yakkaxon faoliyatidan oldin kursdoshlari bilan tuzgan «Mango» guruhi sharafiga.", rects: [R(69, 854, 303, 1069)] },
       { id: "board", title: "Maktabimda", text: "Maktab zali «Maktabimda» (2021) qo‘shig‘iga ishora. Afisha.uz uni qo‘shiq va kliplaridagi yangi yo‘nalishning boshlanishi deb ataydi.", rects: [R(987, 424, 1315, 825)] },
       { id: "desks", title: "Taxlangan partalar", text: "Bugun dars yo‘q. Muxlislarga joy bo‘lsin deb partalar devorga surib qo‘yilgan.", rects: [R(1197, 766, 1486, 1069)] },
-      { id: "janitor", title: "Farrosh", text: "Konfettini kimdir supurishi kerak, hatto konsert paytida ham.", rects: [R(938, 825, 1251, 1089)] },
+      { id: "couple", title: "«Maktabimda» juftligi", text: "Xamdam Sobirovning «Maktabimda» klipidagi juftlik: oq ko‘ylakli bola qizga sevgi maktubini uzatadi, o‘rimiga oq lenta taqqan qiz esa uyalib kuladi.", rects: [R(1000, 785, 1178, 1042)] },
       { id: "crowd", title: "Muxlislar", text: "Telefoniga yozib olayotgan, qo‘l silkitayotgan va qora atirgul tutgan muxlislar.", rects: [R(196, 923, 1339, 1421)] },
     ],
 
@@ -225,10 +226,13 @@
       sprite(g, singerAtlas, singerFrame(t, 3), singerAt[0], singerAt[1], false, SINGER_SCALE);
 
 
-      // Janitor and crowd, painted back to front
+      // The «Maktabimda» couple and the crowd, painted back to front
       const items = [];
-      const j = janitorPos(t);
-      items.push([j.y, () => sprite(g, atlas, frameAt("janitor", t, 3), j.x, j.y, j.flip)]);
+      for (const [x, y, name, fps, phase] of COUPLE) {
+        const p = px(x, y), list = COUPLE_FRAMES[name];
+        const f = list[Math.floor(t * fps + phase) % list.length];
+        items.push([p[1], () => sprite(g, this.images.couple, f, p[0], p[1], false, COUPLE_SCALE)]);
+      }
       for (const f of s.crowd) {
         const p = P(f.x, f.y, 0);
         const fr = frameAt(f.type, t, f.fps, f.phase);

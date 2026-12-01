@@ -173,6 +173,7 @@
       { type: "youtube", href: "https://www.youtube.com/channel/UCSzq9nfCAs5WS3S9UED4EBA" },
     ],
     res: 6,
+    song: "assets/audio/hamdam.mp3",   // played on a tap in this room (the file starts at the chosen second)
     assets: {
       room: "assets/hamdam/room.webp",
       atlas: "assets/hamdam/sprites.webp",

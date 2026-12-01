@@ -138,6 +138,7 @@
     socials: [
       { type: "instagram", href: "https://www.instagram.com/ozodaofficial/" },
     ],
+    song: "assets/audio/ozoda.mp3",   // played on a tap in this room (the file starts at the chosen second)
     assets: {
       room: "assets/ozoda/room.webp",
       atlas: "assets/ozoda/sprites.webp",

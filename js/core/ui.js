@@ -13,6 +13,8 @@
     youtube: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/>',
     telegram: '<path d="M21 4 3 11l6 2.2L11 20l3.2-4.1L19 20z"/><path d="m9 13.2 7-5.2"/>',
     link: '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    soundOn: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+    soundOff: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/>',
     chain: '<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
   };
   const NETWORK_LABELS = { instagram: "Instagram", youtube: "YouTube", telegram: "Telegram" };
@@ -186,6 +188,19 @@
     $("panel-close").addEventListener("click", hidePanel);
   }
 
+  /** Sound switch in the toolbar: speaker with waves while music plays, crossed out otherwise. */
+  function bindSound(audio) {
+    const btn = $("sound");
+    btn.addEventListener("click", () => audio.toggleMute());
+    audio.onChange(({ playing }) => {
+      btn.replaceChildren(iconSvg(playing ? "soundOn" : "soundOff"));
+      btn.setAttribute("aria-pressed", String(playing));
+      const label = playing ? "Ovozni o‘chirish" : "Ovozni yoqish";
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+    });
+  }
+
   function setPauseLabel(paused) {
     $("pause").textContent = paused ? "Davom" : "Pauza";
   }
@@ -214,5 +229,5 @@
     if (!on) setTimeout(() => (loader.hidden = true), LOADER_FADE_MS);
   }
 
-  KF.ui = { showPanel, hidePanel, bindToolbar, bindAbout, setPauseLabel, setLoading, setLoadProgress };
+  KF.ui = { showPanel, hidePanel, bindToolbar, bindSound, bindAbout, setPauseLabel, setLoading, setLoadProgress };
 })();

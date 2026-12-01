@@ -319,6 +319,7 @@
     socials: [
       { type: "instagram", href: "https://www.instagram.com/boburmansurov_/" },
     ],
+    song: "assets/audio/bobur.mp3",   // played on a tap in this room (the file starts at the chosen second)
     assets: {
       room: "assets/bobur/room.webp",
       props: "assets/bobur/props.webp",

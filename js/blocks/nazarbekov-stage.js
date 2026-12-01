@@ -155,6 +155,7 @@
       { type: "instagram", href: "https://www.instagram.com/ozodbek_axmadovich/" },
     ],
     res: 6,
+    song: "assets/audio/ozod.mp3",   // played on a tap in this room (the file starts at the chosen second)
     assets: {
       room: "assets/ozod/room.webp",
       atlas: "assets/ozod/sprites.webp",

@@ -56,11 +56,16 @@
       ctx.restore();
     }
 
+    /** Is a tile-local point inside this plot's floor diamond? */
+    onFloor(lx, ly) {
+      return Math.abs(lx - OX) / N + Math.abs(ly - OY - N * K) / (N * K) <= 1;
+    }
+
     /** Find the hotspot zone under a tile-local pixel, if any. */
     zoneAt(lx, ly) {
       for (const z of this.def.zones) {
         if (z.floor) {
-          if (Math.abs(lx - OX) / N + Math.abs(ly - OY - N * K) / (N * K) <= 1) return z;
+          if (this.onFloor(lx, ly)) return z;
         } else if (lx >= z.rect[0] && lx <= z.rect[2] && ly >= z.rect[1] && ly <= z.rect[3]) return z;
       }
       return null;
@@ -69,7 +74,8 @@
 
   // ═════════════ ENGINE ═════════════
 
-  KF.createEngine = function (canvas) {
+  /** opts.onTap(tile | null): called on every tap on the floor, inside the user gesture (used to start audio). */
+  KF.createEngine = function (canvas, opts = {}) {
     const ctx = canvas.getContext("2d");
     const tiles = KF.world.map((e, i) => new Tile(e, i)).sort((a, b) => a.order - b.order);
     const cam = { x: (KF.view || {}).x ?? SPACING, y: (KF.view || {}).y ?? N * K - 40, zoom: 2 };
@@ -111,6 +117,13 @@
         const zone = tile.zoneAt(wx - tile.wx, wy - tile.wy);
         if (zone) return { tile, zone };
       }
+      return null;
+    }
+
+    /** The plot whose floor is under a screen point, front-most first. */
+    function tileAt(cx, cy) {
+      const [wx, wy] = toWorld(cx, cy);
+      for (let k = tiles.length - 1; k >= 0; k--) if (tiles[k].onFloor(wx - tiles[k].wx, wy - tiles[k].wy)) return tiles[k];
       return null;
     }
 
@@ -230,6 +243,7 @@
       const hit = pick(e.clientX, e.clientY);
       if (hit) KF.ui.showPanel(hit.tile.def.title, hit.zone.hs, hit.tile.def.socials, hit.tile.id);
       else KF.ui.hidePanel();
+      if (opts.onTap) opts.onTap(hit ? hit.tile : tileAt(e.clientX, e.clientY));
       st.hover = e.pointerType === "mouse" ? hit : null;
     }
     canvas.addEventListener("pointerup", release);

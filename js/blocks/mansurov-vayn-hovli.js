@@ -40,7 +40,6 @@
     crate:     { f: [1191, 729, 200, 177], at: [1150, 610],     shadow: [-25, 52] },
     basket:    { f: [1395, 729, 180, 176], at: [1245, 575],     shadow: [-20, 44] },
     bucket:    { f: [1579, 729, 109, 120], at: [868, 768],      shadow: [-8, 26] },
-    potL:      { f: [901, 729, 141, 192],  at: [430.4, 691.8],  shadow: [-8, 30] },
     potR:      { f: [1046, 729, 141, 192], at: [1119, 690],     shadow: [-8, 30] },
     camera:    { f: [0, 0, 155, 360],      at: [812, 818],      shadow: [-10, 34], img: "camera" },   // faces the team photo
     trash:     { f: [0, 0, 300, 437],      at: [652, 356],      shadow: [-42, 78], img: "trash" },    // where Bobur the homeless man found dollars
@@ -51,7 +50,13 @@
 
   // ───────────── Cast atlas: frames are [x, y, w, h, footX, hop?] (hop = lift above the ground, px) ─────────────
   const FRAMES = {
-    bobur: [[0, 0, 171, 336, 82.6], [175, 0, 121, 335, 55.4], [300, 0, 123, 336, 61.3], [427, 0, 231, 338, 109.2], [662, 0, 157, 336, 74.3], [823, 0, 205, 337, 97.8], [1032, 0, 130, 335, 60.1], [1166, 0, 187, 336, 82.1]],
+    // the cheating-girlfriend vine, in role.webp (see FRAME_ATLAS)
+    rolebobur: [[6, 13, 265, 335, 132.7], [277, 15, 266, 333, 181.1], [549, 12, 162, 336, 89.4], [717, 12, 159, 336, 82.5], [882, 8, 294, 340, 130.3], [1182, 19, 283, 329, 184.8], [1471, 7, 151, 341, 62.4], [1628, 6, 294, 342, 152.9]],
+    leanWhite: [[6, 386, 139, 316, 105.8], [151, 384, 140, 318, 106.0], [297, 386, 255, 316, 173.4]],
+    leanBlack: [[558, 354, 134, 348, 98.1], [698, 354, 132, 348, 95.4], [836, 354, 184, 348, 98.3]],
+    leanGirl: [[1026, 373, 130, 329, 97.8], [1162, 372, 153, 330, 120.2], [1321, 372, 135, 330, 102.1]],
+    leanBurgundy: [[1462, 371, 165, 331, 128.7], [1633, 368, 140, 334, 103.9], [1779, 369, 178, 333, 137.5]],
+    leanCap: [[6, 708, 151, 276, 116.8], [163, 710, 143, 274, 108.6], [312, 712, 146, 272, 111.7]],
     huvaydo: [[0, 342, 194, 324, 95.7], [198, 342, 191, 324, 92.2], [393, 342, 226, 324, 117.4], [623, 342, 148, 323, 77.4]],
     sohiba: [[775, 342, 162, 312, 82.8], [941, 342, 180, 312, 99.2], [1125, 342, 181, 311, 97.3], [1310, 342, 162, 318, 80.1]],
     baby: [[1476, 342, 137, 190, 65.4], [1617, 342, 136, 193, 64.1], [1757, 342, 135, 192, 64.1], [1896, 342, 138, 192, 65.4]],
@@ -72,7 +77,6 @@
   // ───────────── Cast layout (floor-art px) ─────────────
   // [x, y, frames, flip, fps, phase, on, scale] — `on` = standing on / in a prop (drawn right after that prop)
   const CAST = [
-    [815, 515, "bobur", false, 2.4, 0, null, 1.22],  // the star, a head taller: performing to the phone on the ring light
     [915, 452, "huvaydo", true, 1.6, 0.5],           // scolds the "baby" on the topchan
     [1062, 398, "baby", false, 1.4, 0, "topchan"],   // sits on the mattress
     [544.6, 204.7, "sohiba", false, 2, 0.3],         // behind the stove, ladle in the qozon
@@ -81,12 +85,22 @@
     [935, 695, "team", false, 1.1, 0, null, 1.2],    // team photo on the white chair, a little larger
     [394, 291, "grandpa", true, 1.6, 0],            // Bobur as grandpa, behind the G-class, shakes his cane at Shahriyor
     [180, 438, "kid", false, 1.8, 0.6],               // front-left of the car, facing grandpa: jumps, tongue out, dodges
-    [745, 662, "dad", false, 1.4, 0.2],              // Bobur as the father showing off the new G-class
+    [815, 522, "dad", false, 1.4, 0.2],              // Bobur as the father showing off the new G-class
+    // The cheating-girlfriend vine: she and her four "boyfriends" lean on the G-class (drawn just after it),
+    // Bobur in a mullet wig catches them. [x, y, name, flip, fps, phase, on, scale, after]
+    [360, 608, "leanWhite", false, 0.9, 0, null, 1.03, "car"],
+    [410, 631, "leanBlack", false, 0.8, 0.7, null, 0.98, "car"],
+    [460, 655, "leanGirl", false, 0.7, 0.3, null, 0.92, "car"],
+    [510, 678, "leanBurgundy", false, 0.8, 1.2, null, 1, "car"],
+    [560, 702, "leanCap", false, 0.9, 0.5, null, 1.17, "car"],
+    [690, 712, "rolebobur", false, 1.6, 0, null, 1.05],   // faces left: shouts and points at them
     [845, 185, "seller", false, 1.5, 0],             // Bobur as the melon seller, behind the stall
     [870, 288, "customer", false, 1.3, 0.7],         // mother and son at the seller's end of the stall
     [805, 270, "melonboy", true, 1.2, 0.4],          // tastes a slice of melon, turned to his mother
   ];
   const at = (name) => CAST.findIndex((c) => c[2] === name);
+  // Frames that live in another atlas than cast.webp
+  const FRAME_ATLAS = { rolebobur: "role", leanWhite: "role", leanBlack: "role", leanGirl: "role", leanBurgundy: "role", leanCap: "role" };
 
   // Who is who in the team-photo sprite (team-frame pixels), as labelled by KOCMOC on the group photo
   const TEAM_LABELS = {
@@ -203,7 +217,7 @@
   };
   // Hotspots are tried in order, so they are sorted front-most first by the same depth as drawing
   const propZ = (n) => PROPS[n].depth ?? PROPS[n].at[1];
-  const castZ = (n) => { const c = CAST[at(n)]; return c[6] ? propZ(c[6]) + 0.01 : c[1]; };
+  const castZ = (n) => { const c = CAST[at(n)]; return c[6] ? propZ(c[6]) + 0.01 : c[8] ? propZ(c[8]) + 0.02 : c[1]; };
 
   /** Rectangle around one person inside the team-photo sprite. */
   const teamRect = (who) => {
@@ -228,11 +242,14 @@
       cast: "assets/bobur/cast.webp",
       camera: "assets/bobur/camera.webp",
       trash: "assets/bobur/trash.webp",
+      role: "assets/bobur/role.webp",
     },
 
     // Front-most first (sorted by depth below), the whole floor last as a fallback
     hotspots: [
-      { id: "bobur", title: "Bobur Mansurov", text: "Aktyor, rejissyor va vayner, 1992-yilda Sirdaryo viloyatining Xovos tumanida tug‘ilgan. San’at institutini bitirgan, lekin yillar davomida birorta kastingdan o‘ta olmagan. Rossiyaga ishlashga ketmoqchi bo‘lib turganida kursdoshlari vayn olishni taklif qilishgan.", rects: [castRect("bobur")], z: castZ("bobur") },
+      { id: "bobur", title: "Bobur Mansurov", text: "Aktyor, rejissyor va vayner, 1992-yilda Sirdaryo viloyatining Xovos tumanida tug‘ilgan. San’at institutini bitirgan, lekin yillar davomida birorta kastingdan o‘ta olmagan. Rossiyaga ishlashga ketmoqchi bo‘lib turganida kursdoshlari vayn olishni taklif qilishgan. Bu sahnada esa — sevgilisi xiyonat qilgan yigit: qizni «Gelik»ka suyanib turgan to‘rt yigit bilan ushlab oldi.", rects: [castRect("rolebobur")], z: castZ("rolebobur") },
+      { id: "girlfriend", title: "Xiyonatkor qiz", text: "Vayn syujeti: qiz Boburni aldab yuribdi — endi uni to‘rtta «sevgilisi» bilan birga «Gelik» yonida ushlab olishdi. U esa parvo ham qilmaydi.", rects: [castRect("leanGirl")], z: castZ("leanGirl") },
+      { id: "boyfriends", title: "To‘rt «sevgili»", text: "«Gelik»ka suyanib turgan to‘rt yigit — qizning boshqa sevgililari. Bobur baqirib ularni ko‘rsatyapti, ular esa kulib turishibdi.", rects: ["leanWhite", "leanBlack", "leanBurgundy", "leanCap"].map(castRect), z: castZ("leanCap") },
       { id: "sunroof", title: "Shahriyor Baxtiyorov", text: "«Gelik» lyukidan chiqib, hammaga qo‘l silkitmoqda. Tomoshabinlar uni «jingalak soch» deb taniydi.", rects: [castRect("sunroof")], z: castZ("sunroof") },
       { id: "baby", title: "Shahriyor Baxtiyorov", text: "Chaqaloq rolida: pijama, to‘rli qalpoq va baland ovozda «yig‘lash» — vaynlardagi eng kulgili obrazlaridan biri.", rects: [castRect("baby")], z: castZ("baby") },
       { id: "huvaydo", title: "Huvaydo Jumayeva", text: "Komediya aktrisasi. Uning aytishicha, bugun Bobur Mansurov vaynlarida chiqish serial va kinoda o‘ynashdan ham obro‘liroq.", rects: [castRect("huvaydo")], z: castZ("huvaydo") },
@@ -279,7 +296,7 @@
     drawDynamic(g, t) {
       g.save();
       g.translate(0, -LIFT);
-      const { props, cast } = this.images;
+      const { props } = this.images;
 
       // Props and people painted back to front by the height of their base / feet
       const items = [];
@@ -289,17 +306,19 @@
         order[name] = p.depth !== undefined ? px(0, p.depth)[1] : a[1];
         items.push([order[name], () => sprite(g, this.images[p.img || "props"], p.f, a[0], a[1], p.flip)]);
       }
-      for (const [x, y, name, flip, fps, phase, on, scale = 1] of CAST) {
+      for (const [x, y, name, flip, fps, phase, on, scale = 1, after] of CAST) {
         const list = FRAMES[name];
+        const atlas = this.images[FRAME_ATLAS[name] || "cast"];
         const a = px(x, y);
         const lift = on === "topchan" ? TOPCHAN_TOP / ART.s : 0;
-        const key = on ? order[on] + 0.01 : a[1];
+        // on: stands on a prop; after: stands in front of a prop whose base point lies further forward
+        const key = on ? order[on] + 0.01 : after ? order[after] + 0.02 : a[1];
         items.push([key, () => {
           const fi = frameIndex(list, t, fps, phase), f = list[fi];
           const hop = (f[5] || 0) * ATLAS_SCALE / ART.s;
           const facing = flip !== Boolean(FACES_RIGHT[name] && FACES_RIGHT[name][fi]);   // per-frame facing fix
           if (!on) shadow(g, a[0], a[1], 4.2 * scale, 0.24);
-          sprite(g, cast, f, a[0], a[1] - lift - hop, facing, scale);
+          sprite(g, atlas, f, a[0], a[1] - lift - hop, facing, scale);
           if (on === "car") spriteClipped(g, props, PROPS.car, SUNROOF_LIP);   // body sinks into the sunroof
         }]);
       }

@@ -57,8 +57,9 @@
     rose: [[184, 200, 65, 168, 30.8], [367, 200, 65, 164, 30.7]],
     dad: [[0, 0, 61, 198, 26.4], [133, 0, 65, 195, 40.6]],
   };
-  const GUEST_TYPES = ["dad", "fanPhone", "rose", "fanWave", "fanGirl", "elder", "fanHood"];
-  const GUEST_SPOTS = [[665, 1130], [880, 1135], [660, 1200], [885, 1210], [655, 1270], [890, 1280]];
+  const GUEST_TYPES = ["dad", "rose", "fanGirl", "fanPhone", "fanWave", "elder"];
+  // In pairs (a back and a front row) on the carpet in front of the stage: left rosette, centre medallion, right stairs
+  const GUEST_SPOTS = [[560, 1018], [605, 1045], [745, 1040], [795, 1066], [985, 990], [1030, 1016]];
 
   // Shown both on the singer himself and on his name banner on the back wall
   const BIO = "O‘zbek xonandasi, 1974-yil 7-mayda Andijon viloyatining Shahrixon tumanida tug‘ilgan. 1994-yildan sahnada, 2002–2008-yillarda «O‘zbeknavo» ansamblining yakkaxoni bo‘lgan, keyinroq O‘zbekiston Madaniyat vaziri bo‘lgan.";
@@ -172,7 +173,7 @@
       { id: "camera", title: "Kamera", text: "Qizil chiroq yonib turibdi — bugungi konsert yozib olinmoqda.", rects: [R(700, 1100, 840, 1460)] },
       { id: "speakers", title: "Kolonkalar", text: "Sahnaning ikki tomonida odam bo‘yi baravar kolonkalar.", rects: [R(335, 645, 435, 865), R(1100, 645, 1200, 865)] },
       { id: "marquee", title: "Ozodbek Nazarbekov", text: BIO, rects: [R(690, 290, 850, 600)] },
-      { id: "crowd", title: "Tomoshabinlar", text: "Yoshlar qo‘shiqni maromida, sekin chayqalib tinglashadi: kimdir ohista qarsak chaladi, kimdir qo‘lini ko‘ksiga qo‘ygan, kimdir konsertni telefoniga yozib oladi.", rects: [R(600, 960, 940, 1300)] },
+      { id: "crowd", title: "Tomoshabinlar", text: "Yoshlar qo‘shiqni maromida, sekin chayqalib tinglashadi: kimdir ohista qarsak chaladi, kimdir qo‘lini ko‘ksiga qo‘ygan, kimdir konsertni telefoniga yozib oladi.", rects: [R(520, 930, 1070, 1090)] },
     ],
 
     init(seed) {

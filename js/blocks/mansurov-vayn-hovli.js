@@ -88,17 +88,20 @@
     [815, 522, "dad", false, 1.4, 0.2],              // Bobur as the father showing off the new G-class
     // The cheating-girlfriend vine: she and her four "boyfriends" lean on the G-class (drawn just after it),
     // Bobur in a mullet wig catches them. [x, y, name, flip, fps, phase, on, scale, after]
-    [360, 608, "leanWhite", false, 0.9, 0, null, 1.03, "car"],
-    [410, 631, "leanBlack", false, 0.8, 0.7, null, 0.98, "car"],
-    [460, 655, "leanGirl", false, 0.7, 0.3, null, 0.92, "car"],
-    [510, 678, "leanBurgundy", false, 0.8, 1.2, null, 1, "car"],
-    [560, 702, "leanCap", false, 0.9, 0.5, null, 1.17, "car"],
+    [366, 595, "leanWhite", false, 0.9, 0, null, 1.03, "car"],
+    [416, 618, "leanBlack", false, 0.8, 0.7, null, 0.98, "car"],
+    [466, 642, "leanGirl", false, 0.7, 0.3, null, 0.92, "car"],
+    [516, 665, "leanBurgundy", false, 0.8, 1.2, null, 1, "car"],
+    [566, 689, "leanCap", false, 0.9, 0.5, null, 1.17, "car"],
     [690, 712, "rolebobur", false, 1.6, 0, null, 1.05],   // faces left: shouts and points at them
     [845, 185, "seller", false, 1.5, 0],             // Bobur as the melon seller, behind the stall
     [870, 288, "customer", false, 1.3, 0.7],         // mother and son at the seller's end of the stall
     [805, 270, "melonboy", true, 1.2, 0.4],          // tastes a slice of melon, turned to his mother
   ];
   const at = (name) => CAST.findIndex((c) => c[2] === name);
+  // The leaning group was drawn tilted back 6–15°; turn each upright to a ~3° lean so they rest on the car
+  const DEG = Math.PI / 180;
+  const TILT = { leanWhite: 7.5 * DEG, leanBlack: 3.5 * DEG, leanGirl: 8.5 * DEG, leanBurgundy: 6.5 * DEG, leanCap: 10.5 * DEG };
   // Frames that live in another atlas than cast.webp
   const FRAME_ATLAS = { rolebobur: "role", leanWhite: "role", leanBlack: "role", leanGirl: "role", leanBurgundy: "role", leanCap: "role" };
 
@@ -129,11 +132,12 @@
   }
 
   /** Draw one atlas frame with its anchor (feet / base) at local point (x, y), optionally scaled. */
-  function sprite(g, atlas, f, x, y, flip, scale = 1) {
+  function sprite(g, atlas, f, x, y, flip, scale = 1, tilt = 0) {
     const k = ATLAS_SCALE * scale / ART.s;
     const w = f[2] * k, h = f[3] * k, ax = (f[4] ?? f[2] / 2) * k;
     g.save();
     g.translate(x, y);
+    if (tilt) g.rotate(tilt);   // radians around the feet, clockwise on screen
     if (flip) g.scale(-1, 1);
     g.drawImage(atlas, f[0], f[1], f[2], f[3], -ax, -h, w, h);
     g.restore();
@@ -318,7 +322,7 @@
           const hop = (f[5] || 0) * ATLAS_SCALE / ART.s;
           const facing = flip !== Boolean(FACES_RIGHT[name] && FACES_RIGHT[name][fi]);   // per-frame facing fix
           if (!on) shadow(g, a[0], a[1], 4.2 * scale, 0.24);
-          sprite(g, atlas, f, a[0], a[1] - lift - hop, facing, scale);
+          sprite(g, atlas, f, a[0], a[1] - lift - hop, facing, scale, TILT[name]);
           if (on === "car") spriteClipped(g, props, PROPS.car, SUNROOF_LIP);   // body sinks into the sunroof
         }]);
       }

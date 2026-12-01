@@ -188,14 +188,14 @@
     $("panel-close").addEventListener("click", hidePanel);
   }
 
-  /** Sound switch in the toolbar: speaker with waves while music plays, crossed out otherwise. */
+  /** Sound switch in the toolbar: speaker with waves while sound is audible, crossed out otherwise. */
   function bindSound(audio) {
     const btn = $("sound");
     btn.addEventListener("click", () => audio.toggleMute());
-    audio.onChange(({ playing }) => {
-      btn.replaceChildren(iconSvg(playing ? "soundOn" : "soundOff"));
-      btn.setAttribute("aria-pressed", String(playing));
-      const label = playing ? "Ovozni o‘chirish" : "Ovozni yoqish";
+    audio.onChange(({ on }) => {
+      btn.replaceChildren(iconSvg(on ? "soundOn" : "soundOff"));
+      btn.setAttribute("aria-pressed", String(on));
+      const label = on ? "Ovozni o‘chirish" : "Ovozni yoqish";
       btn.setAttribute("aria-label", label);
       btn.title = label;
     });

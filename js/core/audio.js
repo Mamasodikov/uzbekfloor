@@ -1,8 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════
    AUDIO — a tap on a room plays that room's song, a tap anywhere else
    plays a quiet generated tune; one switch mutes everything.
-   Browsers allow sound only after a user gesture, so nothing plays
-   before the first tap.
+   Sound is on by default: the tune starts with the page, and where the
+   browser holds sound back until a gesture, the first click, key or
+   touch anywhere releases it.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   const KF = window.KF;
@@ -33,6 +34,7 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     ctx = new AC();
+    ctx.onstatechange = notify;             // the switch shows whether sound is really audible
     master = ctx.createGain();
     master.gain.value = 1;
     master.connect(ctx.destination);
@@ -124,6 +126,24 @@
     return { gain, timer };
   }
 
+  // ───────────── Sound on by default ─────────────
+  const GESTURES = ["pointerdown", "keydown", "touchend"];
+
+  /** Start the ambient tune with the page; if the browser holds it back, the first gesture anywhere releases it. */
+  function autoStart() {
+    if (muted) return;
+    playFor(null);
+    if (!ctx || ctx.state === "running") return;
+    const release = (e) => {
+      if (e.target instanceof Element && e.target.closest("[data-audio-switch]")) return;   // the switch handles its own press
+      for (const g of GESTURES) window.removeEventListener(g, release, true);
+      if (!muted) ctx.resume();
+    };
+    for (const g of GESTURES) window.addEventListener(g, release, true);
+  }
+
+  const isOn = () => !muted && ctx !== null && ctx.state === "running";
+
   // ───────────── Switching tracks ─────────────
   function stopCurrent() {
     if (currentKey === AMBIENT && ambient) {
@@ -151,10 +171,10 @@
 
   /** Tap on the floor: the room's song if it has one, otherwise the ambient tune. */
   function playFor(def) {
-    if (!ensureContext()) return;
+    if (muted || !ensureContext()) return;
     if (ctx.state === "suspended") ctx.resume();
     const key = (def && def.song) || AMBIENT;
-    if (muted || key === currentKey) return;
+    if (key === currentKey) return;
     stopCurrent();
     currentKey = key;
     startKey(key);
@@ -162,11 +182,11 @@
   }
 
   /**
-   * Sound switch. Before anything has played it simply starts the ambient tune; after that it mutes
-   * everything, and turning it back on resumes the last track.
+   * Sound switch. While the browser still holds sound back, a press switches it on; after that it
+   * mutes everything, and turning it back on resumes the last track.
    */
   function toggleMute() {
-    if (!muted && currentKey === null) { playFor(null); return muted; }
+    if (!muted && !isOn()) { playFor(null); return muted; }
     muted = !muted;
     saveMuted();
     if (ensureContext()) {
@@ -185,8 +205,8 @@
     return muted;
   }
 
-  function notify() { for (const fn of listeners) fn({ muted, playing: currentKey !== null && !muted }); }
-  function onChange(fn) { listeners.add(fn); fn({ muted, playing: currentKey !== null && !muted }); }
+  function notify() { for (const fn of listeners) fn({ muted, on: isOn() }); }
+  function onChange(fn) { listeners.add(fn); fn({ muted, on: isOn() }); }
 
-  KF.audio = { playFor, toggleMute, onChange, isMuted: () => muted };
+  KF.audio = { autoStart, playFor, toggleMute, onChange, isMuted: () => muted };
 })();

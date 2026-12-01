@@ -12,6 +12,7 @@
     KF.ui.setPauseLabel(engine.isPaused());
     KF.ui.bindToolbar(engine);
     KF.ui.bindSound(KF.audio);
+    KF.audio.autoStart();
 
     // A room link (…/#B2) opens straight on that room
     const openFromHash = () => {

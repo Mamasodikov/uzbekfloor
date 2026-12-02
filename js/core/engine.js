@@ -6,7 +6,7 @@
   const { N, OX, OY, W, H, SPACING, RES } = KF.Block;
   const { K } = KF.iso;
   const TICKS_PER_SECOND = 12;
-  const ZOOM_MIN = 0.4, ZOOM_MAX = 6;   // at 0.4 the whole open floor (rings 1–6) fits a laptop screen
+  const ZOOM_MIN = 0.5, ZOOM_MAX = 6;   // at 0.5 the whole open floor (rings 1–6) fits a laptop screen
   // Above this many screen pixels per world unit a cached tile layer (res px/unit) would be
   // upscaled and blurry, so the tile is painted straight onto the screen from its source art.
   const SHARP_SLACK = 1.05;

@@ -237,5 +237,19 @@
     if (!on) setTimeout(() => (loader.hidden = true), LOADER_FADE_MS);
   }
 
-  KF.ui = { showPanel, hidePanel, bindToolbar, bindSound, bindAbout, setPauseLabel, setLoading, setLoadProgress };
+  /**
+   * The floor is ready but the browser holds sound until a gesture: the loading screen swaps its bar
+   * for an "enter" button. That press is the gesture that starts the music (audio.js listens for it).
+   */
+  function showEnter() {
+    const btn = $("loader-enter");
+    $("loader").classList.add("ready");
+    $("loader-text").textContent = "Maydon tayyor";
+    btn.prepend(iconSvg("soundOn"));
+    btn.hidden = false;
+    btn.focus();
+    btn.addEventListener("click", () => setLoading(false), { once: true });
+  }
+
+  KF.ui = { showPanel, hidePanel, bindToolbar, bindSound, bindAbout, setPauseLabel, setLoading, setLoadProgress, showEnter };
 })();

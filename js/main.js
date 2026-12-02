@@ -24,6 +24,8 @@
 
   KF.ui.setLoading(true);
   KF.loadAssets(KF.world.map((e) => e.block), KF.ui.setLoadProgress)
-    .then(() => { KF.ui.setLoading(false); start(); KF.audio.autoStart(); })
+    .then(() => { start(); return KF.audio.autoStart(); })
+    // sound already playing: straight in; held by the browser: one "enter" press starts it
+    .then((audible) => (audible ? KF.ui.setLoading(false) : KF.ui.showEnter()))
     .catch((err) => KF.ui.setLoading(false, "Yuklab bo‘lmadi (" + err.message + "). Sahifani qayta yuklang."));
 })();

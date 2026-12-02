@@ -168,8 +168,8 @@
       "Har bir blok — bitta sahna: qahramonlarni bosing, ular haqida o‘qing va ijtimoiy tarmoqlariga o‘ting. " +
       "Bu yer faqat mashhurlar uchun emas — oddiy inson ham o‘z blokini ochib, oilasi, do‘stlari, " +
       "kichik biznesi yoki sevimli mashg‘ulotini shu maydonga olib chiqishi mumkin. " +
-      "Narx markazdan uzoqlashgan sari arzonlashadi: markazga yaqin 2 qator — $50, keyingi qatorlar — $40, $30 va $20, " +
-      "qolganlari — $10. Atrofdagi qolgan bloklar esa Yangi yilga ochiladi.",
+      "Narx markazdan uzoqlashgan sari arzonlashadi: markazdagi 1-qator — $100, 2-qator — $50, " +
+      "keyingilari — $40, $30 va $20, qolganlari — $10. Atrofdagi qolgan bloklar esa Yangi yilga ochiladi.",
     links: [{
       type: "telegram", href: "https://t.me/mamasodikoff", label: "Blok olish · t.me/mamasodikoff",
       draft: "Assalomu alaykum! UZBEK FLOOR’da blok olmoqchiman.",

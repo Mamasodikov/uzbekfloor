@@ -59,8 +59,8 @@
   const ringLetter = (r) => String.fromCharCode(65 + r + 1);
 
   // ───────────── Prices ─────────────
-  // [last ring of the tier, price in $]: rings 1–2 (the core) $50, then $40, $30, $20
-  const PRICE_TIERS = [[2, 50], [3, 40], [4, 30], [5, 20]];
+  // [last ring of the tier, price in $]: ring 1 (the middle 2 × 2) $100, ring 2 $50, then $40, $30, $20
+  const PRICE_TIERS = [[1, 100], [2, 50], [3, 40], [4, 30], [5, 20]];
   const OUTER_PRICE = 10;                    // every ring further out
 
   /** Price of a plot in $, by its ring. */

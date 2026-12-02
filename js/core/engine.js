@@ -6,10 +6,12 @@
   const { N, OX, OY, W, H, SPACING, RES } = KF.Block;
   const { K } = KF.iso;
   const TICKS_PER_SECOND = 12;
-  const ZOOM_MIN = 0.75, ZOOM_MAX = 6;
+  const ZOOM_MIN = 0.4, ZOOM_MAX = 6;   // at 0.4 the whole open floor (rings 1–6) fits a laptop screen
   // Above this many screen pixels per world unit a cached tile layer (res px/unit) would be
   // upscaled and blurry, so the tile is painted straight onto the screen from its source art.
   const SHARP_SLACK = 1.05;
+  // "<block id>|<key>" → one cached layer for every plot of that block with that key (see sharedLayer)
+  const sharedLayers = new Map();
 
   // ═════════════ BLOCK INSTANCE (one placed tile) ═════════════
 
@@ -24,18 +26,22 @@
       this.wy = (i + j) * SPACING * K - OY;
       this.res = this.def.res || RES;
       this.state = this.def.init ? this.def.init(1000 + index * 77, this.def.images, entry) : {};
-      // Vector-only plots (vacant, locked) are painted live every frame: no layers to hold in memory
-      if (this.def.passive || this.def.live) return;
-      this.bg = this.makeLayer();   // static art, cached once; the moving parts are painted straight on top
-      const g = this.bg.getContext("2d");
-      g.setTransform(this.res, 0, 0, this.res, OX * this.res, OY * this.res);
-      this.def.drawStatic(g, this.state);
+      // Static art is cached once; the moving parts are painted straight on top. Identical plots
+      // (all vacant plots of one price, …) share a single layer instead of holding one each.
+      if (!this.def.sharedLayer) { this.bg = this.paintLayer(); return; }
+      const key = `${this.def.id}|${this.def.sharedLayer(this.state)}`;
+      if (!sharedLayers.has(key)) sharedLayers.set(key, this.paintLayer());
+      this.bg = sharedLayers.get(key);
     }
 
-    makeLayer() {
+    /** A canvas with this tile's static art at `res` pixels per unit. */
+    paintLayer() {
       const c = document.createElement("canvas");
       c.width = W * this.res;
       c.height = H * this.res;
+      const g = c.getContext("2d");
+      g.setTransform(this.res, 0, 0, this.res, OX * this.res, OY * this.res);
+      this.def.drawStatic(g, this.state);
       return c;
     }
 

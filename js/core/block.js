@@ -34,7 +34,9 @@
    * Register a block type so world.js can place it by id.
    * Hotspots may use world boxes (boxes), tile-unit rectangles (rects) or the whole floor (floor).
    * Optional: res (tile pixels per unit), assets ({ name: url }) loaded before the floor starts,
-   * live (vector-only art painted every frame, no cached layer), passive (also not clickable or counted).
+   * sharedLayer(state) → key: plots with the same key share one cached static layer, so drawStatic
+   * may only depend on what the key covers (per-plot art goes in drawDynamic),
+   * passive (not clickable or counted).
    */
   KF.defineBlock = function (def) {
     def.zones = [];

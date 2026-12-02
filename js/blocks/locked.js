@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════
    BLOCK · Locked plot — future expansion of the floor, not open yet
-   Passive: no hotspots (not clickable) and no cached layers; painted live,
-   so dozens of them around the 4 × 4 world cost almost no memory.
+   Passive: no hotspots (not clickable). Plots with the same price and fade
+   share one cached layer, so dozens of them cost almost no memory.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   const KF = window.KF;
@@ -38,6 +38,8 @@
     id: "locked",
     title: "Tez orada",
     passive: true,
+    res: 2,
+    sharedLayer: (s) => `${s.price}|${s.alpha}`,
     hotspots: [],
 
     // entry.dim fades the outer rings into the dark

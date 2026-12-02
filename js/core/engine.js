@@ -17,6 +17,7 @@
     constructor(entry, index) {
       this.def = KF.blocks[entry.block];
       this.id = entry.id || null;                     // plot id, e.g. "C2" (see world.js)
+      this.price = entry.price || null;               // plot price in $, by ring (see world.js)
       const [i, j] = entry.cell;
       this.order = i + j + (entry.front ? 100 : 0);  // front: paint over neighbours (raised slab)
       this.wx = (i - j) * SPACING - OX;
@@ -241,7 +242,7 @@
       canvas.style.cursor = "grab";
       if (!wasTap) return;
       const hit = pick(e.clientX, e.clientY);
-      if (hit) KF.ui.showPanel(hit.tile.def.title, hit.zone.hs, hit.tile.def.socials, hit.tile.id);
+      if (hit) KF.ui.showPanel(hit.tile.def.title, hit.zone.hs, hit.tile.def.socials, hit.tile);
       else KF.ui.hidePanel();
       if (opts.onTap) opts.onTap(hit ? hit.tile : tileAt(e.clientX, e.clientY));
       st.hover = e.pointerType === "mouse" ? hit : null;
@@ -277,7 +278,7 @@
       cam.y = tile.wy + OY + N * K;
       const { hotspots = [], intro, title, socials } = tile.def;
       const hs = hotspots.find((h) => h.id === intro) || hotspots[0];
-      if (hs) KF.ui.showPanel(title, hs, socials, tile.id);
+      if (hs) KF.ui.showPanel(title, hs, socials, tile);
       return true;
     }
 

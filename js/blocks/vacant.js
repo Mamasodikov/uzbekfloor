@@ -6,11 +6,11 @@
   const { flat, box, rng, planeZ } = KF.iso;
   const { textWallY } = KF.sprites;
 
-  function drawSign(g) {
+  function drawSign(g, price) {
     box(g, 48, 54, 0, 50, 56, 8, "#555a66");
     box(g, 78, 54, 0, 80, 56, 8, "#555a66");
     box(g, 45, 54, 8, 83, 56, 24, "#f2c230");
-    textWallY(g, "$10", 52, 56, 11.5, 12, "#1b1d26", 30);
+    textWallY(g, "$" + price, 52, 56, 11.5, 12, "#1b1d26", 30);
   }
 
   /** Plot id painted flat on the floor in front of the sign, like a parking-bay number. */
@@ -42,11 +42,11 @@
     live: true,   // cheap vector art: painted every frame instead of holding a cached layer per plot
     hotspots: [
       {
-        id: "vacant", title: "Bu joy bo‘sh — $10", floor: true,
-        text: "Shu joyda o‘z xonangizni qurdiring: narxi $10. Telegramda yozing — xabarga blok raqami #{id} o‘zi qo‘shiladi:",
+        id: "vacant", title: "Bu joy bo‘sh — {price}", floor: true,
+        text: "Shu joyda o‘z xonangizni qurdiring: narxi {price}. Telegramda yozing — xabarga blok raqami #{id} o‘zi qo‘shiladi:",
         links: [{
           type: "telegram", href: "https://t.me/mamasodikoff", label: "t.me/mamasodikoff",
-          draft: "Assalomu alaykum! UZBEK FLOOR’dagi #{id} blokni $10 ga olmoqchiman.",
+          draft: "Assalomu alaykum! UZBEK FLOOR’dagi #{id} blokni {price} ga olmoqchiman.",
         }],
       },
     ],
@@ -55,7 +55,7 @@
       const r = rng(seed);
       const crates = [];
       for (let i = 0; i < 3; i++) crates.push({ x: 100 + r() * 16, y: 14 + r() * 26, s: 5 + r() * 4 });
-      return { id: entry && entry.id, crates, cones: [[30 + r() * 20, 72 + r() * 14], [84 + r() * 20, 60 + r() * 30], [22, 22 + r() * 20]] };
+      return { id: entry && entry.id, price: entry && entry.price, crates, cones: [[30 + r() * 20, 72 + r() * 14], [84 + r() * 20, 60 + r() * 30], [22, 22 + r() * 20]] };
     },
 
     drawStatic(g, s) {
@@ -66,7 +66,7 @@
       }
       box(g, -3, -3, 0, 128, 0, 10, "#465069");
       box(g, -3, 0, 0, 0, 128, 10, "#465069");
-      drawSign(g);
+      drawSign(g, s.price);
       if (s.id) drawPlotId(g, s.id);
     },
 

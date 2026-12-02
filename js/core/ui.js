@@ -98,14 +98,20 @@
     return btn;
   }
 
-  // ───────────── Plot ids & Telegram drafts ─────────────
-  /** Replaces every "{id}" in block copy with the plot id (e.g. "C2"). */
-  const fillId = (str, blockId) => (blockId && str ? str.replaceAll("{id}", blockId) : str);
+  // ───────────── Plot ids, prices & Telegram drafts ─────────────
+  /** Replaces "{id}" and "{price}" in block copy with the plot's id ("C2") and price ("$50"). */
+  function fillPlot(str, plot) {
+    if (!str) return str;
+    let out = str;
+    if (plot.id) out = out.replaceAll("{id}", plot.id);
+    if (plot.price) out = out.replaceAll("{price}", `$${plot.price}`);
+    return out;
+  }
 
   /** A link with `draft` opens Telegram with that message prefilled: t.me/<user>?text=<draft>. */
-  function withDraft(link, blockId) {
+  function withDraft(link, plot) {
     if (!link.draft) return link;
-    const text = encodeURIComponent(fillId(link.draft, blockId));
+    const text = encodeURIComponent(fillPlot(link.draft, plot));
     return { ...link, href: `${link.href}${link.href.includes("?") ? "&" : "?"}text=${text}` };
   }
 
@@ -123,20 +129,21 @@
   // ───────────── Info panel ─────────────
   /**
    * @param {string} blockTitle  shown as the eyebrow
-   * @param {object} hs          hotspot: { title, text, stats?, links? } — "{id}" in text/links is the plot id
+   * @param {object} hs          hotspot: { title, text, stats?, links? } — "{id}" / "{price}" in them are the plot's
    * @param {Array}  [socials]   block-level artist links, shown on every hotspot of the block
-   * @param {string} [blockId]   plot id ("C2"), appended to the eyebrow
+   * @param {{id?: string, price?: number}} [plot]  the plot: id ("C2") is appended to the eyebrow
    */
-  function showPanel(blockTitle, hs, socials = [], blockId = null) {
+  function showPanel(blockTitle, hs, socials = [], plot = {}) {
+    const blockId = plot.id || null;
     $("panel-block").textContent = blockId ? `${blockTitle} · #${blockId}` : blockTitle;
-    $("panel-title").textContent = fillId(hs.title, blockId);
-    $("panel-text").textContent = fillId(hs.text, blockId);
+    $("panel-title").textContent = fillPlot(hs.title, plot);
+    $("panel-text").textContent = fillPlot(hs.text, plot);
     const stats = $("panel-stats");
     stats.replaceChildren(...(hs.stats || []).map(statTile));
     stats.hidden = stats.childElementCount === 0;
     const row = $("panel-links");
     row.replaceChildren(
-      ...(hs.links || []).map((l) => linkButton(withDraft(l, blockId), "cta")),
+      ...(hs.links || []).map((l) => linkButton(withDraft(l, plot), "cta")),
       ...socials.map((l) => linkButton(l, "social")),
       ...(blockId ? [copyButton(blockId)] : []),
     );
@@ -161,7 +168,8 @@
       "Har bir blok — bitta sahna: qahramonlarni bosing, ular haqida o‘qing va ijtimoiy tarmoqlariga o‘ting. " +
       "Bu yer faqat mashhurlar uchun emas — oddiy inson ham o‘z blokini ochib, oilasi, do‘stlari, " +
       "kichik biznesi yoki sevimli mashg‘ulotini shu maydonga olib chiqishi mumkin. " +
-      "Bo‘sh joyga o‘z blokingizni $10 ga oling. Atrofdagi qolgan bloklar esa Yangi yilga ochiladi.",
+      "Narx markazdan uzoqlashgan sari arzonlashadi: markazga yaqin 2 qator — $50, keyingi qatorlar — $40, $30 va $20, " +
+      "qolganlari — $10. Atrofdagi qolgan bloklar esa Yangi yilga ochiladi.",
     links: [{
       type: "telegram", href: "https://t.me/mamasodikoff", label: "Blok olish · t.me/mamasodikoff",
       draft: "Assalomu alaykum! UZBEK FLOOR’da blok olmoqchiman.",

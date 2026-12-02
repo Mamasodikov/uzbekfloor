@@ -9,8 +9,8 @@
 
   const FLOOR = "#151a26", GRID = "#1d2433", RIM = "#232a3b", MARK = "#2b3346";
 
-  /** Padlock and "TEZ ORADA" painted flat on the floor like a road marking. */
-  function drawMark(g) {
+  /** Padlock, "TEZ ORADA" and the plot's price painted flat on the floor like a road marking. */
+  function drawMark(g, price) {
     planeZ(g, 0.05, () => {
       g.fillStyle = MARK;
       g.strokeStyle = MARK;
@@ -30,6 +30,7 @@
       g.font = '400 9px "Silkscreen", "Courier New", monospace';
       g.textAlign = "center";
       g.fillText("TEZ ORADA", 58, 92);
+      if (price) g.fillText("$" + price, 58, 106);
     });
   }
 
@@ -41,7 +42,7 @@
 
     // entry.dim fades the outer rings into the dark
     init(seed, images, entry) {
-      return { alpha: entry && entry.dim !== undefined ? entry.dim : 1 };
+      return { alpha: entry && entry.dim !== undefined ? entry.dim : 1, price: entry && entry.price };
     },
 
     drawStatic(g, s) {
@@ -54,7 +55,7 @@
       }
       box(g, -3, -3, 0, 128, 0, 10, RIM);
       box(g, -3, 0, 0, 0, 128, 10, RIM);
-      drawMark(g);
+      drawMark(g, s.price);
       g.restore();
     },
 

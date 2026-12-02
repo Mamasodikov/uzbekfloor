@@ -3,8 +3,7 @@
    plays a quiet generated tune; one switch mutes everything.
    Sound is on with every page load (mute lasts until the next refresh):
    the tune starts with the page, and where the browser holds sound back
-   until a gesture, the first click, key or touch anywhere releases it
-   (the loading screen then asks for that press with an "enter" button).
+   until a gesture, the first click, key or touch anywhere releases it.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   const KF = window.KF;
@@ -25,6 +24,8 @@
     if (ctx) return true;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
+    // iPhone: play like a video does, even with the silent switch on (this pauses other apps' audio)
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = 1;
@@ -118,23 +119,25 @@
   }
 
   // ───────────── Sound on by default ─────────────
-  const GESTURES = ["pointerdown", "keydown", "touchend"];
-  const ALLOW_WAIT_MS = 300;                // how long a browser that allows sound may take to start it
+  // Which events count as a gesture differs by device: on phones the end of a touch does, its start
+  // does not. So every one of them retries until sound is really running.
+  const GESTURES = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
 
-  /**
-   * Start the ambient tune with the page; if the browser holds it back, the first gesture anywhere
-   * releases it. Resolves to whether sound is already audible (false: it waits for a gesture).
-   */
+  /** Start the ambient tune with the page; if the browser holds it back, gestures anywhere release it. */
   function autoStart() {
     playFor(null);
-    if (!ctx || ctx.state === "running") return Promise.resolve(true);   // no Web Audio: nothing to wait for
+    if (!ctx || ctx.state === "running") return;
     const release = (e) => {
       if (e.target instanceof Element && e.target.closest("[data-audio-switch]")) return;   // the switch handles its own press
-      for (const g of GESTURES) window.removeEventListener(g, release, true);
       if (!muted) ctx.resume();
     };
+    const done = () => {
+      if (ctx.state !== "running") return;
+      for (const g of GESTURES) window.removeEventListener(g, release, true);
+      ctx.removeEventListener("statechange", done);
+    };
     for (const g of GESTURES) window.addEventListener(g, release, true);
-    return new Promise((done) => setTimeout(() => done(ctx.state === "running"), ALLOW_WAIT_MS));
+    ctx.addEventListener("statechange", done);
   }
 
   // ───────────── Switching tracks ─────────────

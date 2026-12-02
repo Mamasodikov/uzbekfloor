@@ -4,10 +4,10 @@
    (or swap a vacant ring plot for it).
 
    Rings: the back walls of the 4 × 4 core (cells with i = -1 or j = -1) are the floor's
-   border, so it only grows towards the front — right, left and the middle. Ring 1 is the
-   middle 2 × 2, ring 2 completes the core; every further ring r is the L-shaped band of
-   cells with max(i, j) = r that wraps the floor from the front. Rings 3–6 are open vacant
-   plots, rings 7–8 are locked ("coming soon"). Behind the back walls lie two rows of
+   border, so it only grows towards the front — right, left and the middle. Ring r is the
+   L-shaped band of cells with max(i, j) = r around the four rooms in the back corner
+   (ring 0): ring 1 wraps them (A3, B3, C3, C2, C1), ring 2 completes the 4 × 4 core.
+   Rings 3–6 are open vacant plots, rings 7–8 are locked ("coming soon"). Behind the back walls lie two rows of
    bare ground (not plots) so the floor does not end in the void.
 
    Layout rule, so blocks never hide each other:
@@ -32,10 +32,10 @@
 
   const BORDER = -1;                          // first row and column: the back walls
 
-  /** Ring of a plot (plots never lie behind the border, so this is the square ring around the centre). */
-  const ringOf = ([i, j]) => (Math.max(Math.abs(2 * i - 1), Math.abs(2 * j - 1)) + 1) / 2;
+  /** Ring of a plot: how many L-shaped bands it lies from the four corner rooms. */
+  const ringOf = ([i, j]) => Math.max(i, j);
 
-  /** Cells of front ring r ≥ 3, left to right on screen: along the front-left side, then up the front-right side. */
+  /** Cells of ring r, left to right on screen: along the front-left side, then up the front-right side. */
   function ringCells(r) {
     const out = [];
     for (let i = BORDER; i <= r; i++) out.push([i, r]);       // back-left border → front tip
@@ -59,7 +59,7 @@
   const ringLetter = (r) => String.fromCharCode(65 + r + 1);
 
   // ───────────── Prices ─────────────
-  // [last ring of the tier, price in $]: ring 1 (the middle 2 × 2) $100, ring 2 $50, then $40, $30, $20
+  // [last ring of the tier, price in $]: ring 1 (around the rooms) $100, ring 2 $50, then $40, $30, $20
   const PRICE_TIERS = [[1, 100], [2, 50], [3, 40], [4, 30], [5, 20]];
   const OUTER_PRICE = 10;                    // every ring further out
 

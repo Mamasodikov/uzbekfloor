@@ -168,7 +168,7 @@
       "Har bir blok — bitta sahna: qahramonlarni bosing, ular haqida o‘qing va ijtimoiy tarmoqlariga o‘ting. " +
       "Bu yer faqat mashhurlar uchun emas — oddiy inson ham o‘z blokini ochib, oilasi, do‘stlari, " +
       "kichik biznesi yoki sevimli mashg‘ulotini shu maydonga olib chiqishi mumkin. " +
-      "Narx markazdan uzoqlashgan sari arzonlashadi: markazdagi 1-qator — $100, 2-qator — $50, " +
+      "Narx markaziy xonalardan uzoqlashgan sari arzonlashadi: 1-aylana — $100, 2-aylana — $50, " +
       "keyingilari — $40, $30 va $20, qolganlari — $10. Atrofdagi qolgan bloklar esa Yangi yilga ochiladi.",
     links: [{
       type: "telegram", href: "https://t.me/mamasodikoff", label: "Blok olish · t.me/mamasodikoff",

@@ -2,8 +2,8 @@
    BLOCK · Vacant plot — a placeholder waiting for the next idea
    There are ~140 of them, so the floor, sign board, crates and cone bodies sit
    in a layer shared by every plot with the same prop layout (PROP_LAYOUTS);
-   only the price, the plot id, the blinking cone tips and the sweeper robot
-   are painted per plot, each frame. Props keep clear of the id and price text,
+   only the price, the plot id and the blinking cone tips are painted per
+   plot, each frame. Props keep clear of the id and price text,
    so painting that text on top of the shared layer never covers a prop.
    ═══════════════════════════════════════════════════════════════ */
 (function () {
@@ -12,7 +12,6 @@
   const { textWallY } = KF.sprites;
 
   const PROP_LAYOUTS = 3;                  // variety without one cached layer per plot
-  const SWEEPER_Y = 100;                   // in front of every prop, so it can be painted last
 
   /** Crates at the back and three cones; cones avoid the id text (x 46–82 around y 74–84). */
   function makeProps(r) {
@@ -62,12 +61,6 @@
     box(g, x - 0.6, y - 0.6, 5.5, x + 0.6, y + 0.6, 8, lit ? "#ffd24f" : "#e8622a");
   }
 
-  function drawSweeper(g, t) {
-    const x = 64 + Math.round(Math.sin(t * 0.5) * 40), y = SWEEPER_Y;
-    box(g, x - 4, y - 3, 0.5, x + 4, y + 3, 4, "#8fa3b8");
-    box(g, x - 1, y - 1, 4, x + 1, y + 1, 5.5, Math.floor(t * 3) % 2 ? "#4fd8ff" : "#2b6f8a");
-  }
-
   KF.defineBlock({
     id: "vacant",
     title: "Bo‘sh joy",
@@ -105,7 +98,6 @@
       drawPrice(g, s.price);
       if (s.id) drawPlotId(g, s.id);
       s.props.cones.forEach(([x, y], i) => drawConeTip(g, x, y, (tick + i * 3) % 10 < 5));
-      drawSweeper(g, t);
     },
   });
 })();

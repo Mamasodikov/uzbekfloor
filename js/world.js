@@ -7,7 +7,8 @@
    border, so it only grows towards the front — right, left and the middle. Ring 1 is the
    middle 2 × 2, ring 2 completes the core; every further ring r is the L-shaped band of
    cells with max(i, j) = r that wraps the floor from the front. Rings 3–6 are open vacant
-   plots, rings 7–8 are locked ("coming soon").
+   plots, rings 7–8 are locked ("coming soon"). Behind the back walls lie two rows of
+   bare ground (not plots) so the floor does not end in the void.
 
    Layout rule, so blocks never hide each other:
    · back corner [-1, -1]          → room with both back walls
@@ -27,10 +28,11 @@
   // ───────────── Rings ─────────────
   const OPEN_RINGS = [3, 4, 5, 6];
   const LOCKED_RINGS = [[7, 1], [8, 0.45]];   // [ring, dim]: the outer ring fades into the dark
+  const GROUND_ROWS = [[-2, 0.8], [-3, 0.4]];  // [row, dim]: bare land behind the back walls
 
   const BORDER = -1;                          // first row and column: the back walls
 
-  /** Ring of a cell (cells never lie behind the border, so this is the square ring around the centre). */
+  /** Ring of a plot (plots never lie behind the border, so this is the square ring around the centre). */
   const ringOf = ([i, j]) => (Math.max(Math.abs(2 * i - 1), Math.abs(2 * j - 1)) + 1) / 2;
 
   /** Cells of front ring r ≥ 3, left to right on screen: along the front-left side, then up the front-right side. */
@@ -38,6 +40,14 @@
     const out = [];
     for (let i = BORDER; i <= r; i++) out.push([i, r]);       // back-left border → front tip
     for (let j = r - 1; j >= BORDER; j--) out.push([r, j]);   // front tip → back-right border
+    return out;
+  }
+
+  /** Cells of back row k < BORDER, as wide as the floor's outermost ring. */
+  function backRowCells(k) {
+    const far = LOCKED_RINGS[LOCKED_RINGS.length - 1][0], out = [];
+    for (let j = k; j <= far; j++) out.push([k, j]);         // behind the back-left wall
+    for (let i = k + 1; i <= far; i++) out.push([i, k]);     // behind the back-right wall
     return out;
   }
 
@@ -86,8 +96,13 @@
   const locked = LOCKED_RINGS.flatMap(([r, dim]) =>
     ringCells(r).map((cell) => ({ cell, block: "locked", dim, id: null })));
 
-  window.KF.world = [...core, ...open, ...locked];
-  for (const entry of window.KF.world) entry.price = plotPrice(entry.cell);
+  const plots = [...core, ...open, ...locked];
+  for (const entry of plots) entry.price = plotPrice(entry.cell);
+
+  const ground = GROUND_ROWS.flatMap(([k, dim]) =>
+    backRowCells(k).map((cell) => ({ cell, block: "ground", dim, id: null })));
+
+  window.KF.world = [...plots, ...ground];
 
   // Where the camera starts (world screen units): the walled back rooms plus the middle courtyard
   window.KF.view = { x: -10, y: -20 };
